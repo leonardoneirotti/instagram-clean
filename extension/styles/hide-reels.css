@@ -1,9 +1,16 @@
 /* Instagram Clean — CSS-level hiding (applies instantly, before JS runs).
-   Keep this list in sync with src/shared/selectors.js. */
+   Keep this list in sync with src/shared/selectors.js.
+   JS (filter.js) additionally hides the link's wrapper slot and suggested reels. */
 
 /* reelsNavLinks: Reels tab in the main navigation */
 a[href="/reels/"],
 /* profileReelsTab: Reels tab on profile pages (/<username>/reels/) */
 a[href$="/reels/"] {
+  display: none !important;
+}
+
+/* EXPLORE_REEL_TILES: only on the Explore page (attribute set by filter.js) */
+html[data-igclean-page="explore"] a[href^="/p/"]:has(svg[aria-label="Reel"]),
+html[data-igclean-page="explore"] a[href^="/p/"]:has(video) {
   display: none !important;
 }

@@ -5,5 +5,6 @@
 // @description  Use Instagram Web without Reels. No data collection.
 // @match        https://www.instagram.com/*
 // @run-at       document-start
+// @noframes
 // @grant        none
 // ==/UserScript==

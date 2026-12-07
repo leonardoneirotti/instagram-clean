@@ -9,9 +9,11 @@ surfaces on instagram.com while keeping posts, Stories, DMs, profiles, likes and
 - iPhone: same code as a userscript, run in Safari by the free Userscripts app (no Mac needed)
 - Privacy: no data collection, no credentials, no network requests.
 
-> Status: early development (v0.1.0), not yet tested on Instagram. Current targets: the Reels nav link,
-> the Reels tab on profiles, and a redirect for the Reels tab URL (`/reels/`). Single reels (`/reel/…`)
-> from people you follow are intentionally left alone.
+> Status: v0.2.0, tested in Chromium (desktop and iPhone emulation); real-iPhone testing in progress.
+> It hides the Reels tab (sidebar and bottom bar), the Reels tab on profiles, reels in Explore and
+> suggested reels from accounts you don't follow. Home opens your **Following** feed. Videos from
+> people you follow stay: a Reels link (`/reels/<id>/`, `/reel/<id>/`) opens as a normal post
+> (`/p/<id>/`) instead of the endless Reels viewer. See `tests/TEST_LOG.md`.
 
 ## Install on Windows (Chrome or Edge) — developer mode
 

@@ -14,6 +14,7 @@
 //     --userscript  inject dist/instagram-clean.user.js at document start (like the
 //                   Userscripts app on iPhone). Run `npm run build` first.
 //     --mobile      emulate an iPhone (Safari user agent, viewport, touch)
+//     --locale=xx   browser language, e.g. --locale=it-IT (not the account's language)
 //
 //   curl -s http://127.0.0.1:4777/status
 //   curl -s --data-binary @snippet.js http://127.0.0.1:4777/run
@@ -52,12 +53,19 @@ async function main() {
   } else {
     options.viewport = { width: 1366, height: 860 };
   }
+  // Browser language only (Accept-Language / navigator.language), e.g. --locale=it-IT.
+  // It does not change the Instagram account's language setting.
+  const locale = args.find((a) => a.startsWith("--locale="));
+  if (locale) options.locale = locale.split("=")[1];
 
   const context = await chromium.launchPersistentContext(PROFILE, options);
 
   if (flag("userscript")) {
     const us = path.join(root, "dist", "instagram-clean.user.js");
-    await context.addInitScript({ content: fs.readFileSync(us, "utf8") });
+    let code = fs.readFileSync(us, "utf8");
+    // Honour @noframes like the Userscripts app (Playwright injects into every frame).
+    if (/^\/\/\s*@noframes\b/m.test(code)) code = `if (window.top === window) {\n${code}\n}`;
+    await context.addInitScript({ content: code });
   }
 
   // Console lines: keep only our own messages and errors (no page content).

@@ -8,7 +8,8 @@ Work through the phases **sequentially**. Do not start a later phase while criti
 requirements of the current one are still unvalidated.
 
 ## Current status
-- Phase: **0 — Technical Research & Feasibility** (Phase 1 skeleton already scaffolded)
+- Phase: **2 — Desktop filtering, implemented (v0.2.0)**, started on the owner's instruction
+  while the real-iPhone part of Phase 0 (FEASIBILITY §4–6) runs in parallel.
 - Update this section at the end of every session.
 
 ### Done (session 1, 2026-12-07)
@@ -23,6 +24,7 @@ requirements of the current one are still unvalidated.
   `filter.js` applies every list in `SELECTORS` automatically.
 - Phase 0 material ready: `docs/FEASIBILITY.md` (all items **to verify**), read-only
   DevTools helper `tools/phase0-probe.js`, new rows 13–14 in `tests/TEST_LOG.md`.
+
 ### Session 2 (2026-12-07)
 - Project location fixed: **`C:\Users\utente\Downloads\instagram-clean\instagram-clean`** is the
   only copy. A temporary Desktop copy was verified identical and deleted (owner confirmed).
@@ -38,19 +40,26 @@ requirements of the current one are still unvalidated.
 - **Key findings:** a suggested reel differs from a followed account's video only by
   "Suggested for you" + a "Follow" button in the post header. Desktop feed videos (friends'
   too) link to `/reels/<id>/`, and Instagram turns `/reel/<id>/` into `/reels/<id>/` on desktop,
-  so the current `^/reels/` → home redirect conflicts with the hard rules. Proposed fix:
-  `/reels/<id>/` → `/p/<id>/`. Not implemented.
-- **Owner decisions pending** (FEASIBILITY §8): the `/reels/<id>/` → `/p/<id>/` rule; what to do
-  with `/reels/audio/<id>/`; whether to open the Following feed by default.
+  so the v0.1.0 `^/reels/` → home redirect conflicted with the hard rules.
+- **Phase 2 (v0.2.0)**, owner decisions in `docs/DECISIONS.md`:
+  - URL rules (`REDIRECTS`/`HOME` in selectors.js): `/reels/` and `/reels/audio/<id>/` → home;
+    `/reels/<id>/` and `/reel/<id>/` → `/p/<id>/`; `/` → `/?variant=following`.
+    Full loads redirect at document_start; in-app clicks/URL changes use pushState/replaceState
+    + `popstate` (no reload), reload as fallback. Unit tests: `npm test`.
+  - Hiding: nav Reels slot (no gap in the mobile bottom bar), profile Reels tab, Explore reel
+    tiles (page-scoped via `<html data-igclean-page>`), suggested reels in the home feed
+    (reel + structural Follow button; en/it strings as backup). `@noframes` in the userscript.
+  - Tested with the extension ON (desktop + iPhone emulation): followed video opens and plays at
+    `/p/<id>/`; see `tests/TEST_LOG.md`.
 
 ### Next
 1. Owner installs iCloud for Windows and creates `iCloudDrive\Userscripts`. Then Claude runs
    `$env:ICLOUD_USERSCRIPTS_DIR="$HOME\iCloudDrive\Userscripts"; node scripts/build-userscript.js`.
 2. Owner runs the iPhone checks (Safari without script, then Userscripts) and replies with the
    template; Claude records them in FEASIBILITY §4–6 and the TEST_LOG "iPhone Safari" column.
-3. Still to verify: owner's UI language (Italian strings), Stories/DMs with the filter on,
-   in-app navigation, `/?variant=following` on mobile.
-4. Finalise FEASIBILITY §8. **Do NOT start Phase 2 until the owner confirms Phase 0 is complete.**
+3. Still to verify: Italian UI with the filter on, Stories/DMs with the filter on, the
+   intermittent blank For-you feed (TEST_LOG known issues), Explore empty cells (Phase 3).
+4. Phase 3 (testing & reliability) only after the owner confirms Phase 2 and the iPhone results.
 
 ## Environment
 - Owner works on **Windows** with Claude Code. Main phone: **iPhone**.
@@ -62,9 +71,10 @@ requirements of the current one are still unvalidated.
 ## Hard rules
 - Hide **Reels only**. Never hide ordinary video posts indiscriminately.
 - Scope = Reels **surfaces** only: Reels nav link, suggested reels from non-followed
-  accounts, Reels in Explore, profile Reels tab. Never hide or redirect a post just because
-  its link is `/reel/<id>/`. Videos from followed accounts stay. Redirect only the Reels tab
-  URL (`/reels/`).
+  accounts, Reels in Explore, profile Reels tab. Never hide a post just because its link is
+  `/reel/<id>/`. Videos from followed accounts stay viewable. URL rules (owner, 2026-12-07):
+  only `/reels/` and `/reels/audio/<id>/` go home; `/reels/<id>/` and `/reel/<id>/` open the
+  same post at `/p/<id>/`; `/<user>/reel/<id>/` and `/p/<id>/` are never redirected.
 - No backend, no database, no analytics, no network requests from the extension.
 - Never store or read Instagram credentials. Never bypass authentication or security.
 - All Instagram selectors live in `extension/src/shared/selectors.js` (and its CSS twin

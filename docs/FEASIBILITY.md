@@ -37,7 +37,7 @@ Usernames in this report are replaced with `xxx`; post ids are kept only where n
 | Surface | Layout | How to identify | Result |
 |---|---|---|---|
 | Reels tab in sidebar | Desktop | `a[href="/reels/"]` containing `svg[aria-label="Reels"]`. Sidebar is icon-only at 1366 px; order: Home, Reels, Messages, Search (`/explore/`), Notifications, New post, Profile, More, Also from Meta | ✅ found; hidden by the extension, no visible gap |
-| Reels tab in bottom tab bar | Mobile web | Same `a[href="/reels/"]`. Bottom bar: Home, Search (`/explore/`), **Reels**, Messages, Profile | ✅ found; hidden by the userscript, but **an empty slot remains** |
+| Reels tab in bottom tab bar | Mobile web | Same `a[href="/reels/"]`. Bottom bar: Home, Search (`/explore/`), **Reels**, Messages, Profile | ✅ found; hidden by the userscript; empty slot fixed in v0.2.0 (whole slot hidden) |
 | Video posts in home feed | Desktop | Time link is always `/p/<id>/`. The **video itself is wrapped in `<a href="/reels/<id>/">`**, for followed AND suggested accounts. Many also have an "Original audio" link `/reels/audio/<id>/` | ✅ found |
 | Video posts in home feed | Mobile web | Reels have the permalink `/xxx/reel/<id>/` (username first) plus `/reels/audio/<id>/`; ordinary posts use `/xxx/p/<id>/` (some of these also contain a video). Video is not inside a link | ✅ found |
 | Suggested posts (incl. suggested reels) in feed | Both | Same `<article>` as normal posts, but the header contains `<span>Suggested for you</span>` and `<div role="button">Follow</div>` (see section 2) | ✅ found; not filtered yet |
@@ -80,15 +80,21 @@ Trimmed header HTML (classes replaced by counts, usernames → `xxx`):
 ```
 Conclusions:
 - Links, URLs, video shape (468×585 on desktop for both) and icons do **not** distinguish them.
-  Only the **"Suggested for you" label and the "Follow" button** do. Both are visible text, so
-  they depend on the UI language (Italian equivalents **to verify**).
+  Only the **"Suggested for you" label and the "Follow" button** do.
+- **Italian UI (2026-12-07, browser language it-IT, mobile emulation):** a suggested reel had
+  `<div role="button">Segui</div>` but **no "Suggeriti per te" label**. Other strings: "Seguiti"
+  (Following), "Altre opzioni" (More options), "Sponsorizzato" (Ad), "Audio originale".
+  `aria-label="Reel"`/`"Reels"` are the same in Italian. So the label is unreliable; the Follow
+  button is the marker, and it is detectable **without text**: in every header seen (en + it,
+  desktop + mobile, followed / suggested / ad) it is the only header button with text and no
+  icon, image or menu. Followed and ad headers have no such button.
 - Followed accounts do post reels: on desktop, 5 of the 6 video posts from followed accounts
   (For you + Following feeds) were reels (had the `/reels/<id>/` wrapper). Confirms that hiding by link would hide friends' videos.
 - **The "Following" feed** (`/?variant=following`, desktop) showed only followed accounts:
   8 posts, 0 suggested, 0 ads. It is selected by `div[role=tab]` "For you / Following" on
   desktop and a "For you ⌄" menu on mobile. Whether `/?variant=following` works on mobile and
   stays selected: **to verify**.
-- **Problem found in the current code (not fixed: Phase 2).** `REELS_PATH_PATTERNS = [/^\/reels\//]`
+- **Problem found in v0.1.0 (fixed in v0.2.0: `/reels/<id>/` → `/p/<id>/`).** `REELS_PATH_PATTERNS = [/^\/reels\//]`
   also matches `/reels/<id>/`. On desktop, clicking ANY feed video (also a followed account's)
   goes to `/reels/<id>/`, and a DM-shared `/reel/<id>/` is turned into `/reels/<id>/` by
   Instagram. So the extension would send the owner home instead of playing a friend's video
@@ -125,7 +131,7 @@ Desktop emulation (2026-12-07) shows the mobile web layout. Real iPhone behaviou
 | Question | Status |
 |---|---|
 | Userscript works in iPhone emulation (desktop Chromium) | ✅ 2026-12-07: bottom-bar Reels hidden, `/reels/` → `/`, profile Reels tab hidden, followed `/xxx/reel/<id>/` opens normally |
-| Script runs in iframes too (`loaded` logged 3× per page) | found in emulation; add `@noframes` (Phase 2) |
+| Script runs in iframes too (`loaded` logged 3× per page) | fixed in v0.2.0 with `@noframes` (✅ emulation) |
 | Userscripts app installed, directory set to iCloud Drive folder | **to verify** |
 | iCloud Drive syncs the file from Windows to iPhone | **to verify** |
 | Script listed and enabled for instagram.com in Safari | **to verify** |
@@ -149,9 +155,17 @@ Desktop emulation (2026-12-07) shows the mobile web layout. Real iPhone behaviou
 | Mobile web lacks features (posting, DMs…) | Can't fully replace the app | Record in section 4 |
 | Automated research browser | Instagram may flag the new "device" | Research is read-only and modest; the extension itself does no automation |
 
-## 8. Architecture proposal (draft, evidence 2026-12-07)
-**Not final:** sections 4–5 (real iPhone) are still to verify. **Not implemented** (Phase 2).
-Same code for desktop and mobile web; every selector below was seen in both layouts unless noted.
+## 8. Architecture proposal (evidence 2026-12-07)
+**Status:** owner decisions taken 2026-12-07 (`docs/DECISIONS.md`) and **implemented in v0.2.0
+(Phase 2)**; results in `tests/TEST_LOG.md`. Still **to verify**: sections 4–5 (real iPhone).
+Differences from the draft below, as built: redirects inside the app use
+`history.pushState/replaceState` + `popstate` (no reload); `/reel/<id>/` → `/p/<id>/` too;
+`/reels/audio/<id>/` → home; home → Following feed; suggested posts are detected structurally
+(Follow button) with en/it strings as backup; Explore rules are scoped with
+`<html data-igclean-page="explore">`.
+
+Original proposal (kept for reference). Same code for desktop and mobile web; every selector
+below was seen in both layouts unless noted.
 
 Selectors for option (b), for `extension/src/shared/selectors.js` + `hide-reels.css`:
 | List | Proposed rule | Evidence |
