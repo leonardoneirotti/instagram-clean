@@ -23,23 +23,34 @@ requirements of the current one are still unvalidated.
   `filter.js` applies every list in `SELECTORS` automatically.
 - Phase 0 material ready: `docs/FEASIBILITY.md` (all items **to verify**), read-only
   DevTools helper `tools/phase0-probe.js`, new rows 13–14 in `tests/TEST_LOG.md`.
-- Nothing has been tested on instagram.com yet.
-
 ### Session 2 (2026-12-07)
 - Project location fixed: **`C:\Users\utente\Downloads\instagram-clean\instagram-clean`** is the
   only copy. A temporary Desktop copy was verified identical and deleted (owner confirmed).
+- Research automation: Playwright (dev dependency, `package.json`) + `tools/research/browser.js`.
+  Launch `node tools/research/browser.js [--ext] [--userscript] [--mobile]`, then send snippets
+  to `http://127.0.0.1:4777/run` (`/status`, `/quit`). Profile `.browser-profile/` holds the
+  owner's Instagram session: gitignored, never commit, never read cookies' values. Output
+  goes to `.research/` (gitignored). Branded Chrome 137+ ignores `--load-extension`, so it uses
+  Playwright's Chromium. Research rules: read-only, modest page loads, usernames → `xxx` in docs.
+- **Steps 4 and 5 done by Claude** (desktop + iPhone emulation): extension loads with no errors;
+  nav Reels link and profile Reels tab hidden; `/reels/` redirects. Findings in
+  `docs/FEASIBILITY.md` §1–2, results in `tests/TEST_LOG.md`, draft proposal in §8.
+- **Key findings:** a suggested reel differs from a followed account's video only by
+  "Suggested for you" + a "Follow" button in the post header. Desktop feed videos (friends'
+  too) link to `/reels/<id>/`, and Instagram turns `/reel/<id>/` into `/reels/<id>/` on desktop,
+  so the current `^/reels/` → home redirect conflicts with the hard rules. Proposed fix:
+  `/reels/<id>/` → `/p/<id>/`. Not implemented.
+- **Owner decisions pending** (FEASIBILITY §8): the `/reels/<id>/` → `/p/<id>/` rule; what to do
+  with `/reels/audio/<id>/`; whether to open the Following feed by default.
 
 ### Next
-1. Step 4: load `extension/` in Chrome via Load unpacked and check the card, the sidebar,
-   `[Instagram Clean] loaded` in the console, and the `/reels/` redirect.
-2. Step 5: DevTools research with the extension OFF, desktop and mobile layout (device mode,
-   iPhone, reload with F5). Run the probe on home, Explore and a profile; send the Reels link
-   outerHTML; report `/p/` vs `/reel/` for feed videos; the Instagram UI language. **Key
-   question:** how a suggested reel differs from a followed account's video.
-3. Step 6: install iCloud for Windows; run the iPhone Safari checklist (feed, Stories, DMs,
-   posting, …); install Userscripts and point it at `iCloud Drive/Userscripts`; Home Screen test.
-4. Then: fill `docs/FEASIBILITY.md` and `tests/TEST_LOG.md` with the findings, write §8
-   (validated architecture). **Do NOT start Phase 2 until the owner confirms Phase 0 is complete.**
+1. Owner installs iCloud for Windows and creates `iCloudDrive\Userscripts`. Then Claude runs
+   `$env:ICLOUD_USERSCRIPTS_DIR="$HOME\iCloudDrive\Userscripts"; node scripts/build-userscript.js`.
+2. Owner runs the iPhone checks (Safari without script, then Userscripts) and replies with the
+   template; Claude records them in FEASIBILITY §4–6 and the TEST_LOG "iPhone Safari" column.
+3. Still to verify: owner's UI language (Italian strings), Stories/DMs with the filter on,
+   in-app navigation, `/?variant=following` on mobile.
+4. Finalise FEASIBILITY §8. **Do NOT start Phase 2 until the owner confirms Phase 0 is complete.**
 
 ## Environment
 - Owner works on **Windows** with Claude Code. Main phone: **iPhone**.
@@ -70,5 +81,6 @@ docs/        vision, feasibility report, decisions log
 extension/   Chromium MV3 extension (desktop) — shared/ code is reused on iPhone
 userscript/  userscript metadata header (iPhone version)
 scripts/     build-userscript.js → dist/instagram-clean.user.js
+tools/       phase0-probe.js (DevTools) + research/browser.js (Playwright, dev only)
 tests/       manual test checklist and log
 ```

@@ -1,0 +1,14 @@
+{
+  "name": "instagram-clean",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Use Instagram Web without Reels. Dev tooling only: the extension and userscript have no dependencies.",
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build-userscript.js",
+    "research": "node tools/research/browser.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
+  }
+}

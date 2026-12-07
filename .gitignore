@@ -13,8 +13,13 @@ dist/
 *.crx
 *.pem
 
-# Node (if ever added)
+# Node (dev tooling only)
 node_modules/
+
+# Research browser (contains the owner's Instagram session: NEVER commit)
+.browser-profile/
+# Research output (screenshots, raw probe reports: may show other people's content)
+.research/
 
 # Claude Code local settings
 .claude/settings.local.json

@@ -3,7 +3,9 @@
 Status legend: ✅ verified (with date) · ❌ verified not working · **to verify** = not tested yet.
 Nothing in this report counts as validated unless it is marked ✅.
 
-Research helper: `tools/phase0-probe.js` (paste into the DevTools console; read-only).
+Research helpers: `tools/phase0-probe.js` (read-only probe, DevTools console) and
+`tools/research/browser.js` (Playwright research browser, see section 0b).
+Usernames in this report are replaced with `xxx`; post ids are kept only where needed.
 
 ## 0. Development environment (checked 2026-12-07)
 | Item | Status |
@@ -12,82 +14,123 @@ Research helper: `tools/phase0-probe.js` (paste into the DevTools console; read-
 | git 2.56.0 | ✅ installed |
 | Node.js v24.20.0 | ✅ installed |
 | GitHub CLI 2.103.3 | ✅ installed, logged in |
-| Chrome | ✅ installed (`C:\Program Files (x86)\Google\Chrome`) |
+| Chrome 158 | ✅ installed. Since Chrome 137 branded Chrome ignores `--load-extension`, so automated tests use Playwright's Chromium (manual "Load unpacked" in Chrome still works) |
 | Edge | ✅ installed |
+| Playwright 1.65.2 + Chromium (dev dependency) | ✅ installed 2026-12-07 |
 | iCloud for Windows / `%USERPROFILE%\iCloudDrive` | ❌ not found: must be installed |
 | `node scripts/build-userscript.js` | ✅ builds `dist/instagram-clean.user.js`, syntax check passes |
-| Extension loads in Chrome without errors | **to verify** |
+| Extension loads in Chromium without errors | ✅ 2026-12-07: state ENABLED, 0 manifest errors, 0 runtime errors, 0 install warnings, host access `https://www.instagram.com/*` |
 
-## 1. Instagram Web — Reels surfaces found
-| Surface | Layout | How to identify (selector / URL / attribute) | Tested on | Result |
-|---|---|---|---|---|
-| Reels tab in sidebar | Desktop | `a[href="/reels/"]` **to verify** | | |
-| Reels tab in bottom tab bar | Mobile web | **to verify** | | |
-| Reels in home feed | Desktop / Mobile | **to verify** | | |
-| "Suggested reels" block | Desktop / Mobile | **to verify** | | |
-| Reels in Explore grid | Desktop / Mobile | **to verify** | | |
-| Reels tab on profiles (`/<user>/reels/`) | Desktop / Mobile | `a[href$="/reels/"]` **to verify** | | |
-| Reels shared in DMs | Desktop / Mobile | Out of scope (shared by people you know); keep **to verify** what they look like | | |
-| Direct URL `/reels/` (Reels tab) | Both | `REELS_PATH_PATTERNS` = `^/reels/` → redirect home **to verify** | | |
-| Single reel `/reel/<id>/` | Both | Deliberately NOT redirected (decision 2026-12-07) | | |
+### 0b. How the research was done (2026-12-07)
+- Playwright Chromium, dedicated profile `.browser-profile/` (gitignored). The owner logged in by
+  hand; the script never touched credentials.
+- Runs: (1) desktop 1366×860 + extension; (2) desktop, no extension; (3) Playwright
+  "iPhone 15 Pro" emulation (iOS Safari user agent, 393-wide viewport, touch), no extension;
+  (4) same emulation + `dist/instagram-clean.user.js` injected at document start.
+- Read-only: no likes, follows, comments, posts or messages. One "messaging tab has a new look"
+  pop-up was closed with Escape. About 50 page loads in total.
+- Instagram UI language in the research profile: **English** (`<html lang="en">`). The owner's
+  own Chrome/iPhone language: **to verify**.
+- Raw reports and screenshots: `.research/` (gitignored, local only).
 
-## 2. Reels vs ordinary video posts
-Candidate signals (all **to verify**):
-- Permalink: `/reel/<id>/` vs `/p/<id>/`.
-- Icons: svg `aria-label` on the post or Explore tile (e.g. "Reel", "Clip").
-- Labels: "Reels", "Suggested reels", "Original audio".
-- Shape: vertical 9:16 video vs square/4:5.
+## 1. Instagram Web — Reels surfaces found (2026-12-07)
+| Surface | Layout | How to identify | Result |
+|---|---|---|---|
+| Reels tab in sidebar | Desktop | `a[href="/reels/"]` containing `svg[aria-label="Reels"]`. Sidebar is icon-only at 1366 px; order: Home, Reels, Messages, Search (`/explore/`), Notifications, New post, Profile, More, Also from Meta | ✅ found; hidden by the extension, no visible gap |
+| Reels tab in bottom tab bar | Mobile web | Same `a[href="/reels/"]`. Bottom bar: Home, Search (`/explore/`), **Reels**, Messages, Profile | ✅ found; hidden by the userscript, but **an empty slot remains** |
+| Video posts in home feed | Desktop | Time link is always `/p/<id>/`. The **video itself is wrapped in `<a href="/reels/<id>/">`**, for followed AND suggested accounts. Many also have an "Original audio" link `/reels/audio/<id>/` | ✅ found |
+| Video posts in home feed | Mobile web | Reels have the permalink `/xxx/reel/<id>/` (username first) plus `/reels/audio/<id>/`; ordinary posts use `/xxx/p/<id>/` (some of these also contain a video). Video is not inside a link | ✅ found |
+| Suggested posts (incl. suggested reels) in feed | Both | Same `<article>` as normal posts, but the header contains `<span>Suggested for you</span>` and `<div role="button">Follow</div>` (see section 2) | ✅ found; not filtered yet |
+| "Suggested reels" carousel block | Both | **Not seen** (22 desktop + 20 mobile posts, "For you" feed) | no separate block found; **to verify** over more days |
+| Ads in feed | Both | Header text `Ad`, no `/p/` link. Out of scope | found, ignored |
+| Reels in Explore | Desktop | Tiles are `a[href^="/p/"]`; reel tiles contain `<video>` and `svg[aria-label="Reel"]` (15 of 20 tiles); photos have `svg[aria-label="Carousel"]` or no icon | ✅ found; not filtered yet |
+| Reels in Explore | Mobile web | Same tiles, but **no `<video>`** (image thumbnails); only `svg[aria-label="Reel"]` marks reels (15 of 20) | ✅ found; not filtered yet |
+| Reels tab on profiles | Both | `a[href="/xxx/reels/"]` with `svg[aria-label="Reels"]`. Other tabs: Posts `/xxx/`, Videos `/xxx/video/` ("Feature" icon), Reposts `/xxx/reposts/`, Tagged `/xxx/tagged/` | ✅ found; hidden by extension and userscript |
+| Profile grid videos | Both | `a[href="/xxx/reel/<id>/"]` with `svg[aria-label="Clip"]`; opening it shows **one video** (single post page) | ✅ found; stays (followed accounts' videos) |
+| Reels tab URL `/reels/` | Both | Redirect to `/` | ✅ works (extension and userscript) |
+| Reels viewer `/reels/<id>/` | Both | Infinite Reels viewer: preloads ~6 videos from other accounts; one scroll moved to **another account's reel** | ✅ found: this is a Reels surface |
+| Single reel `/reel/<id>/` | Desktop | **Instagram itself redirects** `/reel/<id>/` → `/reels/<id>/` (the viewer) | ✅ found |
+| Single reel `/xxx/reel/<id>/` | Mobile web | Opens a single post (1 video), not the viewer | ✅ found |
+| Post page `/p/<id>/` with a reel's id | Both | Shows the same video as a normal post page, **no** endless reels; not redirected by Instagram | ✅ found |
+| Reels audio page `/reels/audio/<id>/` | Desktop | Grid "Audio · N reels" with reels from many accounts: a Reels discovery surface | ✅ found; mobile **to verify** |
+| Reels shared in DMs | Both | Out of scope; not inspected (read-only rule) | **to verify** |
+| "Use the app" banner | Mobile web | Bottom banner with a close ✕; also one-time pop-ups | found; out of scope |
 
-Since 2022 Instagram has reportedly published most new videos as Reels (**to verify**),
-so a video from someone you follow may itself be a "Reel".
+## 2. Reels vs ordinary video posts — the key question
+**How a suggested reel differs from a followed account's video (2026-12-07, desktop and mobile):**
 
-**Decision (owner, 2026-12-07): option (b).** Hide only Reels *surfaces*: the Reels
-nav link, suggested reels from accounts you don't follow, Reels in Explore, and the Reels tab
-on profiles. Posts are never hidden just for having a `/reel/` link. Only the Reels tab URL
-(`/reels/`) is redirected; `/reel/<id>/` is not.
+| | Followed account's video | Suggested reel (account not followed) |
+|---|---|---|
+| Header text | username · time (· "Original audio") | username · time · **`Suggested for you`** (· "Original audio") |
+| Header buttons | only "More options" (`div[role=button][aria-haspopup=dialog]`) | **`<div role="button">Follow</div>`** + "More options" |
+| Links, desktop | `/p/<id>/` time link, video wrapped in `/reels/<id>/` | identical |
+| Links, mobile | `/xxx/reel/<id>/` permalink | identical |
 
-What Phase 0 must therefore find: how a **suggested** reel (non-followed account) differs from
-a reel/video by a **followed** account in the feed (e.g. a "Suggested for you" label, a
-"Follow" button on the card, a separate carousel block). Also verify that a followed
-account's video never opens under `/reels/<id>/`.
+Trimmed header HTML (classes replaced by counts, usernames → `xxx`):
+```html
+<!-- suggested -->
+<a href="/xxx/" role="link"><span dir="auto">xxx</span></a> • <a href="/p/<id>/"><time>18h</time></a>
+<div><span>Suggested for you</span></div> <a href="/reels/audio/<id>/">Original audio</a>
+<div role="button" tabindex="0">Follow</div>
+<div role="button" aria-haspopup="dialog"><svg aria-label="More options"/></div>
+<!-- followed -->
+<a href="/xxx/" role="link"><span dir="auto">xxx</span></a> and <a href="#">3 others</a> • <a href="/p/<id>/"><time>3d</time></a>
+<a href="/reels/audio/<id>/">Original audio</a>
+<div role="button" aria-haspopup="dialog"><svg aria-label="More options"/></div>
+```
+Conclusions:
+- Links, URLs, video shape (468×585 on desktop for both) and icons do **not** distinguish them.
+  Only the **"Suggested for you" label and the "Follow" button** do. Both are visible text, so
+  they depend on the UI language (Italian equivalents **to verify**).
+- Followed accounts do post reels: on desktop, 5 of the 6 video posts from followed accounts
+  (For you + Following feeds) were reels (had the `/reels/<id>/` wrapper). Confirms that hiding by link would hide friends' videos.
+- **The "Following" feed** (`/?variant=following`, desktop) showed only followed accounts:
+  8 posts, 0 suggested, 0 ads. It is selected by `div[role=tab]` "For you / Following" on
+  desktop and a "For you ⌄" menu on mobile. Whether `/?variant=following` works on mobile and
+  stays selected: **to verify**.
+- **Problem found in the current code (not fixed: Phase 2).** `REELS_PATH_PATTERNS = [/^\/reels\//]`
+  also matches `/reels/<id>/`. On desktop, clicking ANY feed video (also a followed account's)
+  goes to `/reels/<id>/`, and a DM-shared `/reel/<id>/` is turned into `/reels/<id>/` by
+  Instagram. So the extension would send the owner home instead of playing a friend's video
+  (expected from the code and the URLs found; the click itself is **to verify**). Proposed fix in
+  section 8.
 
 ## 3. Chrome Manifest V3
-From Chrome documentation. In-practice behaviour is **to verify** by loading the extension.
-- Content scripts declared in `manifest.json` need no extra permissions. Chrome shows the
-  install-time warning "Read and change your data on www.instagram.com".
-- `run_at: document_start` with `css` injects the stylesheet before the page renders, so
-  CSS hiding applies with no flash.
+- ✅ 2026-12-07: content scripts + CSS declared in `manifest.json` load with no extra permissions;
+  host access is `https://www.instagram.com/*` only.
+- ✅ `run_at: document_start` works: `/reels/` was redirected before the page rendered
+  (`Reels URL blocked: /reels/`, then `loaded` on `/`).
 - No background service worker is needed. MV3 forbids remotely hosted code; we have none.
-- Instagram is a single-page app. In-app navigation to `/reels/` does not reload the page, so
-  network-level blocking (`declarativeNetRequest`) alone would not catch it. The content
-  script watches the DOM/URL instead. (`declarativeNetRequest` could be added later for
-  full-page loads. It's optional.)
+- Instagram is a single-page app, so the content script watches the DOM/URL.
+  In-app (no reload) navigation to `/reels/`: **to verify** (the Reels link is hidden, so it
+  cannot be clicked normally).
+- The only console error seen ("Permissions policy violation: unload…") comes from Instagram.
 
 ## 4. instagram.com in iPhone Safari
+Desktop emulation (2026-12-07) shows the mobile web layout. Real iPhone behaviour is **to verify**.
 | Feature | Works on mobile web? | Notes |
 |---|---|---|
 | Log in | **to verify** | |
-| Home feed (photos, carousels) | **to verify** | |
+| Home feed (photos, carousels) | **to verify** | Emulation: works, "For you ⌄" menu at top |
 | Ordinary video posts play | **to verify** | |
-| Stories: view | **to verify** | |
-| Stories: post | **to verify** | |
-| Direct Messages: read/send | **to verify** | |
-| Post a photo | **to verify** | |
+| Stories: view | **to verify** | Emulation: Stories row present |
+| Stories: post | **to verify** | Emulation: "Your story +" present |
+| Direct Messages: read/send | **to verify** | Emulation: Messages tab in bottom bar |
+| Post a photo | **to verify** | Emulation: "Create" (+) at top |
 | Likes & comments | **to verify** | |
-| Notifications | **to verify** | |
-| "Open in app" banners/nags | **to verify** | |
-
-Mobile web layout, where Reels appear (bottom bar, feed, Explore, profile): **to verify**.
+| Notifications | **to verify** | Emulation: heart icon → `/notifications/` |
+| "Open in app" banners/nags | **to verify** | Emulation: "Use the app" banner (closable) + one-time pop-ups |
 
 ## 5. Userscripts app (iPhone route: decided, no Mac)
 | Question | Status |
 |---|---|
+| Userscript works in iPhone emulation (desktop Chromium) | ✅ 2026-12-07: bottom-bar Reels hidden, `/reels/` → `/`, profile Reels tab hidden, followed `/xxx/reel/<id>/` opens normally |
+| Script runs in iframes too (`loaded` logged 3× per page) | found in emulation; add `@noframes` (Phase 2) |
 | Userscripts app installed, directory set to iCloud Drive folder | **to verify** |
 | iCloud Drive syncs the file from Windows to iPhone | **to verify** |
 | Script listed and enabled for instagram.com in Safari | **to verify** |
 | Runs at document-start (Reels tab hidden with no flash) | **to verify** |
 | Still runs when Instagram is opened from a Home Screen icon | **to verify** (risk: Home Screen web apps may not run Safari extensions) |
-| Differences vs Chrome extension | **to verify** |
 
 ## 6. Daily-use check
 - Is Safari (or a Home Screen shortcut) good enough to replace the official app? **to verify**
@@ -95,12 +138,39 @@ Mobile web layout, where Reels appear (bottom bar, feed, Explore, profile): **to
 ## 7. Risks
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Instagram changes class names/DOM | Filters break | Selectors centralised; prefer URLs/attributes/aria-labels over class names |
-| Most new videos are Reels | Hiding "all reels" could hide friends' videos | Owner decides scope (section 2); target surfaces, not single videos |
-| Instagram UI language (e.g. Italian) | Text-based selectors break when the language changes | Prefer `href` and structure over visible text; if text is unavoidable, list every language used |
+| Instagram changes class names/DOM | Filters break | Classes are obfuscated (e.g. "28 classes" per element): never use them. Use `href`, `role`, `aria-label` |
+| Most videos are reels, also from friends | Hiding by link hides friends' videos | ✅ confirmed; target suggestions/surfaces only (section 2) |
+| Suggestion markers are visible text ("Suggested for you", "Follow") | Breaks if the UI language changes | List every language used (en + it); or use the Following feed instead (section 8) |
+| `aria-label` values ("Reels", "Reel") are translated too | Explore/nav filters may break in Italian | `href` first; aria-labels as a second signal; verify in the owner's language |
+| Desktop video clicks go to `/reels/<id>/` | Current redirect would block friends' videos | Rewrite to `/p/<id>/` instead of redirecting home (section 8) |
+| Hidden bottom-bar item leaves a gap on mobile | Cosmetic | Hide the tab's container, not only the link (Phase 2) |
 | Home Screen web app doesn't run Userscripts | iPhone shortcut shows Reels | Open via Safari, or add the shortcut with "Open as Web App" off (**to verify**) |
 | iCloud file not downloaded on iPhone | Old/no script runs | In Files app, keep the Userscripts folder downloaded |
-| Mobile web lacks features (posting, DMs…) | Can't fully replace the app | Record in section 4; accept or keep the app for rare tasks |
+| Mobile web lacks features (posting, DMs…) | Can't fully replace the app | Record in section 4 |
+| Automated research browser | Instagram may flag the new "device" | Research is read-only and modest; the extension itself does no automation |
 
-## 8. Validated architecture proposal
-(to write at the end of Phase 0, once sections 1–5 are filled in)
+## 8. Architecture proposal (draft, evidence 2026-12-07)
+**Not final:** sections 4–5 (real iPhone) are still to verify. **Not implemented** (Phase 2).
+Same code for desktop and mobile web; every selector below was seen in both layouts unless noted.
+
+Selectors for option (b), for `extension/src/shared/selectors.js` + `hide-reels.css`:
+| List | Proposed rule | Evidence |
+|---|---|---|
+| `reelsNavLinks` | `a[href="/reels/"]` (CSS). JS: also hide the tab's slot in the bottom bar so no gap remains | ✅ desktop + mobile |
+| `profileReelsTab` | `a[href$="/reels/"]` (CSS); keep as is | ✅ desktop + mobile |
+| `exploreReels` | Only when `location.pathname` starts with `/explore/`: `a[href^="/p/"]:has(svg[aria-label="Reel"])`, plus `a[href^="/p/"]:has(video)` on desktop | ✅ both; visual result (holes in the grid) **to verify** |
+| `suggestedReels` | JS, not CSS: an `article` that is a **reel** (desktop: has `a[href^="/reels/"]:not([href^="/reels/audio/"])`; mobile: has `a[href*="/reel/"]`) **and** is **suggested** (contains a `role=button` whose text is "Follow"/"Segui", or the text "Suggested for you"/"Suggeriti per te") → hide the article | ✅ markers found; Italian strings **to verify** |
+
+URL rules (replacing `^/reels/` → home):
+| URL | Proposed action | Why |
+|---|---|---|
+| `/reels/` (exactly) | redirect to `/` | Reels tab |
+| `/reels/<id>/` | redirect to **`/p/<id>/`** (same video, normal post page) | Desktop feed video clicks and Instagram's `/reel/` redirect land here; `/p/<id>/` shows only that video and is not redirected back (✅ checked) |
+| `/reels/audio/<id>/` | redirect to `/` (or leave): **owner decides** | Grid of reels from strangers |
+| `/reel/<id>/`, `/xxx/reel/<id>/`, `/p/<id>/` | never touched | Hard rule |
+
+Optional, owner decides: open the **Following** feed by default (`/` → `/?variant=following`).
+On desktop it had no suggestions and no ads. That would make the `suggestedReels` filter almost
+unnecessary on the home page and avoids language-dependent text.
+
+Userscript header: add `// @noframes` so it runs once per page.
