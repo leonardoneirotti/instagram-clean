@@ -9,6 +9,13 @@ requirements of the current one are still unvalidated.
 
 ## Current status
 - Phase: **0 — Technical Research & Feasibility** (Phase 1 skeleton already scaffolded)
+- 2026-12-07: git repo initialised (local only, no GitHub repo yet; ask the owner first).
+  Skeleton reviewed (no bugs found), userscript build works. Environment: git, node, gh,
+  Chrome, Edge present; **iCloud for Windows missing**.
+- Waiting on the owner: (1) load the extension in Chrome and report, (2) DevTools findings
+  for desktop + mobile layout (`tools/phase0-probe.js`), (3) iPhone Safari checklist,
+  (4) decision on what counts as a "Reel" (see `docs/FEASIBILITY.md` §2).
+- Do NOT start Phase 2 until the owner confirms Phase 0 is complete.
 - Update this section at the end of every session.
 
 ## Environment
