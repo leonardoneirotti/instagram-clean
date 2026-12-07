@@ -9,7 +9,9 @@ surfaces on instagram.com while keeping posts, Stories, DMs, profiles, likes and
 - iPhone: same code as a userscript, run in Safari by the free Userscripts app (no Mac needed)
 - Privacy: no data collection, no credentials, no network requests.
 
-> Status: early development (v0.1.0). Only the Reels nav link is hidden so far.
+> Status: early development (v0.1.0), not yet tested on Instagram. Current targets: the Reels nav link,
+> the Reels tab on profiles, and a redirect for the Reels tab URL (`/reels/`). Single reels (`/reel/…`)
+> from people you follow are intentionally left alone.
 
 ## Install on Windows (Chrome or Edge) — developer mode
 

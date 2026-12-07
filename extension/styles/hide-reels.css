@@ -1,6 +1,9 @@
 /* Instagram Clean — CSS-level hiding (applies instantly, before JS runs).
-   Keep this list in sync with src/shared/selectors.js (reelsNavLinks). */
+   Keep this list in sync with src/shared/selectors.js. */
 
-a[href="/reels/"] {
+/* reelsNavLinks: Reels tab in the main navigation */
+a[href="/reels/"],
+/* profileReelsTab: Reels tab on profile pages (/<username>/reels/) */
+a[href$="/reels/"] {
   display: none !important;
 }

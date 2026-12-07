@@ -17,22 +17,17 @@
     }
   }
 
-  // Hides Reels nav links.
-  // TODO(phase-2): decide whether to hide the parent container too, so no empty gap remains.
-  function hideNavLinks(root) {
-    for (const sel of ns.SELECTORS.reelsNavLinks) {
-      root.querySelectorAll(sel).forEach(hide);
-    }
-  }
-
   function isReelsPath(pathname) {
     return ns.REELS_PATH_PATTERNS.some((re) => re.test(pathname));
   }
 
+  // Applies every selector list in SELECTORS (nav link, profile tab, suggested, explore…).
+  // TODO(phase-2): decide whether to hide the parent container of nav links too,
+  // so no empty gap remains.
   function applyFilters(root = document) {
-    hideNavLinks(root);
-    hideAll(root, ns.SELECTORS.reelsFeedCards);
-    hideAll(root, ns.SELECTORS.reelsRecommendations);
+    for (const list of Object.values(ns.SELECTORS)) {
+      hideAll(root, list);
+    }
   }
 
   ns.applyFilters = applyFilters;

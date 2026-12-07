@@ -26,9 +26,10 @@ Research helper: `tools/phase0-probe.js` (paste into the DevTools console; read-
 | Reels in home feed | Desktop / Mobile | **to verify** | | |
 | "Suggested reels" block | Desktop / Mobile | **to verify** | | |
 | Reels in Explore grid | Desktop / Mobile | **to verify** | | |
-| Reels tab on profiles (`/<user>/reels/`) | Desktop / Mobile | **to verify** | | |
-| Reels shared in DMs | Desktop / Mobile | **to verify** | | |
-| Direct URL `/reels/`, `/reel/<id>/` | Both | `REELS_PATH_PATTERNS` → redirect home **to verify** | | |
+| Reels tab on profiles (`/<user>/reels/`) | Desktop / Mobile | `a[href$="/reels/"]` **to verify** | | |
+| Reels shared in DMs | Desktop / Mobile | Out of scope (shared by people you know); keep **to verify** what they look like | | |
+| Direct URL `/reels/` (Reels tab) | Both | `REELS_PATH_PATTERNS` = `^/reels/` → redirect home **to verify** | | |
+| Single reel `/reel/<id>/` | Both | Deliberately NOT redirected (decision 2026-12-07) | | |
 
 ## 2. Reels vs ordinary video posts
 Candidate signals (all **to verify**):
@@ -37,16 +38,18 @@ Candidate signals (all **to verify**):
 - Labels: "Reels", "Suggested reels", "Original audio".
 - Shape: vertical 9:16 video vs square/4:5.
 
-**Open question for the owner (product decision):** since 2022 Instagram has reportedly
-published most new videos as Reels (**to verify**). In that case, a video posted by
-someone you follow may itself be a "Reel". We need to decide what to hide:
-- (a) everything with a `/reel/` link, or
-- (b) only Reels *surfaces*: the Reels tab, suggested/recommended reels from accounts you
-  don't follow, and the Explore Reels. Videos from followed accounts in the feed stay.
+Since 2022 Instagram has reportedly published most new videos as Reels (**to verify**),
+so a video from someone you follow may itself be a "Reel".
 
-The current skeleton redirects every `/reel/<id>/` URL to home. This means option (a)
-for direct links, so clicking a video from a friend whose link is `/reel/…` would bounce you
-to home. Revisit this after the findings.
+**Decision (owner, 2026-12-07): option (b).** Hide only Reels *surfaces*: the Reels
+nav link, suggested reels from accounts you don't follow, Reels in Explore, and the Reels tab
+on profiles. Posts are never hidden just for having a `/reel/` link. Only the Reels tab URL
+(`/reels/`) is redirected; `/reel/<id>/` is not.
+
+What Phase 0 must therefore find: how a **suggested** reel (non-followed account) differs from
+a reel/video by a **followed** account in the feed (e.g. a "Suggested for you" label, a
+"Follow" button on the card, a separate carousel block). Also verify that a followed
+account's video never opens under `/reels/<id>/`.
 
 ## 3. Chrome Manifest V3
 From Chrome documentation. In-practice behaviour is **to verify** by loading the extension.

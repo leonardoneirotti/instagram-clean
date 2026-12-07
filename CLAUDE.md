@@ -9,14 +9,34 @@ requirements of the current one are still unvalidated.
 
 ## Current status
 - Phase: **0 — Technical Research & Feasibility** (Phase 1 skeleton already scaffolded)
-- 2026-12-07: git repo initialised (local only, no GitHub repo yet; ask the owner first).
-  Skeleton reviewed (no bugs found), userscript build works. Environment: git, node, gh,
-  Chrome, Edge present; **iCloud for Windows missing**.
-- Waiting on the owner: (1) load the extension in Chrome and report, (2) DevTools findings
-  for desktop + mobile layout (`tools/phase0-probe.js`), (3) iPhone Safari checklist,
-  (4) decision on what counts as a "Reel" (see `docs/FEASIBILITY.md` §2).
-- Do NOT start Phase 2 until the owner confirms Phase 0 is complete.
 - Update this section at the end of every session.
+
+### Done (session 1, 2026-12-07)
+- Environment checked: git 2.56, Node v24.20, gh 2.103 (logged in as `leonardoneirotti`),
+  Chrome and Edge installed. **iCloud for Windows NOT installed yet** (Microsoft Store → "iCloud").
+- Git repo initialised on `main`, local only. **No GitHub repo yet. Ask the owner before creating it.**
+  Identity: Leonardo Neirotti / `leonardoneirotti` (owner's choice; LICENSE updated to match).
+- Skeleton reviewed: no bugs. `node scripts/build-userscript.js` builds and passes a syntax check.
+- Reels scope decided: **option (b), surfaces only** (see `docs/DECISIONS.md`). Selectors
+  now: Reels nav link, profile Reels tab; `suggestedReels` and `exploreReels` lists are empty
+  until researched. Redirect only `^/reels/`; `/reel/<id>/` is never redirected.
+  `filter.js` applies every list in `SELECTORS` automatically.
+- Phase 0 material ready: `docs/FEASIBILITY.md` (all items **to verify**), read-only
+  DevTools helper `tools/phase0-probe.js`, new rows 13–14 in `tests/TEST_LOG.md`.
+- Nothing has been tested on instagram.com yet.
+
+### Next (owner to do, then report back)
+1. Step 4: load `extension/` in Chrome via Load unpacked (re-select the folder after moving
+   the project) and report the card, the sidebar, `[Instagram Clean] loaded` in the console,
+   and the `/reels/` redirect.
+2. Step 5: DevTools research with the extension OFF, desktop and mobile layout (device mode,
+   iPhone, reload with F5). Run the probe on home, Explore and a profile; send the Reels link
+   outerHTML; report `/p/` vs `/reel/` for feed videos; the Instagram UI language. **Key
+   question:** how a suggested reel differs from a followed account's video.
+3. Step 6: install iCloud for Windows; run the iPhone Safari checklist (feed, Stories, DMs,
+   posting, …); install Userscripts and point it at `iCloud Drive/Userscripts`; Home Screen test.
+4. Then: fill `docs/FEASIBILITY.md` and `tests/TEST_LOG.md` with the findings, write §8
+   (validated architecture). **Do NOT start Phase 2 until the owner confirms Phase 0 is complete.**
 
 ## Environment
 - Owner works on **Windows** with Claude Code. Main phone: **iPhone**.
@@ -27,6 +47,10 @@ requirements of the current one are still unvalidated.
 
 ## Hard rules
 - Hide **Reels only**. Never hide ordinary video posts indiscriminately.
+- Scope = Reels **surfaces** only: Reels nav link, suggested reels from non-followed
+  accounts, Reels in Explore, profile Reels tab. Never hide or redirect a post just because
+  its link is `/reel/<id>/`. Videos from followed accounts stay. Redirect only the Reels tab
+  URL (`/reels/`).
 - No backend, no database, no analytics, no network requests from the extension.
 - Never store or read Instagram credentials. Never bypass authentication or security.
 - All Instagram selectors live in `extension/src/shared/selectors.js` (and its CSS twin
