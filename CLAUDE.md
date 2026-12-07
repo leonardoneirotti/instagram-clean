@@ -25,10 +25,13 @@ requirements of the current one are still unvalidated.
   DevTools helper `tools/phase0-probe.js`, new rows 13–14 in `tests/TEST_LOG.md`.
 - Nothing has been tested on instagram.com yet.
 
-### Next (owner to do, then report back)
-1. Step 4: load `extension/` in Chrome via Load unpacked (re-select the folder after moving
-   the project) and report the card, the sidebar, `[Instagram Clean] loaded` in the console,
-   and the `/reels/` redirect.
+### Session 2 (2026-12-07)
+- Project location fixed: **`C:\Users\utente\Downloads\instagram-clean\instagram-clean`** is the
+  only copy. A temporary Desktop copy was verified identical and deleted (owner confirmed).
+
+### Next
+1. Step 4: load `extension/` in Chrome via Load unpacked and check the card, the sidebar,
+   `[Instagram Clean] loaded` in the console, and the `/reels/` redirect.
 2. Step 5: DevTools research with the extension OFF, desktop and mobile layout (device mode,
    iPhone, reload with F5). Run the probe on home, Explore and a profile; send the Reels link
    outerHTML; report `/p/` vs `/reel/` for feed videos; the Instagram UI language. **Key

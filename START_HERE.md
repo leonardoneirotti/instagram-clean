@@ -1,9 +1,10 @@
 # Start here
 
-1. Extract this zip to your Desktop → you get `Desktop\instagram-clean`.
+1. Extract this zip into Downloads → you get `Downloads\instagram-clean\instagram-clean`
+   (the owner's working copy lives there; it is the only copy).
 2. Open a terminal (PowerShell) in that folder:
    ```powershell
-   cd $HOME\Desktop\instagram-clean
+   cd $HOME\Downloads\instagram-clean\instagram-clean
    claude
    ```
 3. Paste the prompt below into Claude Code.
