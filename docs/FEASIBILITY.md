@@ -133,7 +133,7 @@ Desktop emulation (2026-12-07) shows the mobile web layout. Real iPhone behaviou
 | Userscript works in iPhone emulation (desktop Chromium) | ✅ 2026-12-07: bottom-bar Reels hidden, `/reels/` → `/`, profile Reels tab hidden, followed `/xxx/reel/<id>/` opens normally |
 | Script runs in iframes too (`loaded` logged 3× per page) | fixed in v0.2.0 with `@noframes` (✅ emulation) |
 | Userscripts app installed and enabled in Safari | **to verify** |
-| Install from the raw GitHub link (`.user.js`) via the Userscripts popup | **to verify** |
+| Install from the raw GitHub link (`.user.js`) via the Userscripts popup | ✅ owner 2026-12-08: the install prompt appears only with the Userscripts permission on **All Websites** (instagram.com only: no prompt on raw.githubusercontent.com) |
 | Updates via `@updateURL` → `dist/instagram-clean.meta.js` | **to verify** (Userscripts docs: periodic check, shown in the popup; the docs warn the update process is incomplete, their issue #248) |
 | Script listed and enabled for instagram.com in Safari | **to verify** |
 | Runs at document-start (Reels tab hidden with no flash) | **to verify** |

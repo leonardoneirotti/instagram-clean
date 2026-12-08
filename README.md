@@ -26,8 +26,9 @@ surfaces on instagram.com while keeping posts, Stories, DMs, profiles, likes and
 ## Install on iPhone (no Mac, no iCloud needed)
 
 1. Install **Userscripts** (free, App Store) and open it once.
-2. Settings → Apps → Safari → Extensions → **Userscripts** → on, and allow it on **instagram.com**
-   (or All Websites).
+2. Settings → Apps → Safari → Extensions → **Userscripts** → on, and set its permission to
+   **All Websites** (Always Allow). Allowing only instagram.com is not enough: the install prompt
+   in step 4 then doesn't appear on the GitHub link.
 3. In Safari, open the install link:
    **https://raw.githubusercontent.com/leonardoneirotti/instagram-clean/main/dist/instagram-clean.user.js**
 4. Tap the page menu next to the address bar → **Userscripts** → follow the install prompt.
