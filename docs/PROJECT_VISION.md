@@ -1,4 +1,4 @@
-> **Current source of truth.** Updated 2026-12-07: iPhone route changed to the Userscripts app (no Mac needed). `Project_Vision_and_Roadmap.docx` is the original version.
+> **Current source of truth.** Updated 2026-12-07: iPhone route changed to the Userscripts app (no Mac needed). Updated 2026-12-08: the userscript is delivered from the public GitHub repo (raw link + `@updateURL`), not iCloud. `Project_Vision_and_Roadmap.docx` is the original version.
 
 **INSTAGRAM  
 CLEAN**
@@ -89,7 +89,7 @@ validated during the feasibility phase rather than assumed in advance.
   (App Store), which is itself a Safari extension that runs user
   JavaScript/CSS on chosen websites.
 
-- Deliver the file to the iPhone via iCloud Drive (iCloud for Windows),
+- Deliver the file to the iPhone from the public GitHub repo (open its raw link in Safari; updates via `@updateURL`),
   so updates made on the PC reach the phone automatically.
 
 - Test on the actual iPhone and current iOS/Safari versions.
@@ -201,7 +201,7 @@ Windows.
 - Add mobile-web selectors (instagram.com on a phone has a different
   layout: bottom tab bar instead of sidebar).
 
-- Optionally copy the built file to the iCloud Drive folder used by
+- Commit the built file to the repo (`dist/`) so the iPhone can install it from GitHub; previously: copy it to the iCloud Drive folder used by
   Userscripts.
 
 **Deliverable: a userscript that works when tested in a desktop browser
@@ -211,7 +211,7 @@ with mobile emulation (DevTools device mode).**
 
 **Objective:** Run Instagram Clean in Safari on the iPhone.
 
-- Install the Userscripts app and set its scripts folder to the iCloud
+- Install the Userscripts app and install the script from its raw GitHub link (previously: set its scripts folder to the iCloud
   Drive folder.
 
 - Enable the Userscripts extension in Safari for instagram.com.
@@ -236,7 +236,7 @@ reinstall.
 
 - Document Windows setup and desktop installation.
 
-- Document iPhone setup (Userscripts app + iCloud Drive).
+- Document iPhone setup (Userscripts app + raw GitHub install link).
 
 - Explain known limitations, troubleshooting and update steps.
 

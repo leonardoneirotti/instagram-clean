@@ -26,7 +26,7 @@ requirements of the current one are still unvalidated.
   DevTools helper `tools/phase0-probe.js`, new rows 13–14 in `tests/TEST_LOG.md`.
 
 ### Session 2 (2026-12-07)
-- Project location fixed: **`C:\Users\utente\Downloads\instagram-clean\instagram-clean`** is the
+- Project location fixed: **`$HOME\Downloads\instagram-clean\instagram-clean`** is the
   only copy. A temporary Desktop copy was verified identical and deleted (owner confirmed).
 - Research automation: Playwright (dev dependency, `package.json`) + `tools/research/browser.js`.
   Launch `node tools/research/browser.js [--ext] [--userscript] [--mobile]`, then send snippets
@@ -53,10 +53,8 @@ requirements of the current one are still unvalidated.
     `/p/<id>/`; see `tests/TEST_LOG.md`.
 
 ### Next
-1. Owner installs iCloud for Windows and creates `iCloudDrive\Userscripts`. Then Claude runs
-   `$env:ICLOUD_USERSCRIPTS_DIR="$HOME\iCloudDrive\Userscripts"; node scripts/build-userscript.js`.
-2. Owner runs the iPhone checks (Safari without script, then Userscripts) and replies with the
-   template; Claude records them in FEASIBILITY §4–6 and the TEST_LOG "iPhone Safari" column.
+1. (iCloud dropped 2026-12-08.) Owner installs Userscripts and the script from the raw GitHub link.
+2. Owner runs the short iPhone check and replies with the template; Claude records them in FEASIBILITY §4–6 and the TEST_LOG "iPhone Safari" column.
 3. Still to verify: Italian UI with the filter on, Stories/DMs with the filter on, the
    intermittent blank For-you feed (TEST_LOG known issues), Explore empty cells (Phase 3).
 4. Phase 3 (testing & reliability) only after the owner confirms Phase 2 and the iPhone results.
@@ -65,7 +63,11 @@ requirements of the current one are still unvalidated.
 - Owner works on **Windows** with Claude Code. Main phone: **iPhone**.
 - **No Mac.** Never propose Xcode, a native iOS app or a custom Safari Web Extension.
   iPhone route = `dist/instagram-clean.user.js` run by the free **Userscripts** app in Safari,
-  delivered via iCloud Drive (iCloud for Windows).
+  installed from its raw GitHub URL and updated via `@updateURL` → `dist/instagram-clean.meta.js`.
+  **No iCloud** (owner decision 2026-12-08).
+- GitHub: public repo `leonardoneirotti/instagram-clean`, branch `main`. Commits use the
+  owner's GitHub no-reply email. Never push `.browser-profile/`, `.research/` or anything with
+  other people's usernames or post ids.
 - Explain every command before asking the owner to run it. Keep things beginner-friendly.
 
 ## Hard rules
@@ -81,7 +83,10 @@ requirements of the current one are still unvalidated.
   `extension/styles/hide-reels.css`). Nowhere else. They must cover both desktop web
   and mobile web layouts.
 - One codebase: the userscript is generated from the extension files by
-  `node scripts/build-userscript.js`. Never edit `dist/` by hand.
+  `npm run build`. Never edit `dist/` by hand. `dist/` is committed (the iPhone installs from
+  it): rebuild and `git add dist/` with every source change. The pre-commit hook
+  (`.githooks/`, enabled by `npm install`) and CI enforce it. Bump `version` in
+  `extension/manifest.json` for every release, or the iPhone won't see the update.
 - Don't claim something works until it has been tested — record results in `tests/TEST_LOG.md`.
 - Commit at each logical milestone with a clear message.
 
@@ -90,7 +95,9 @@ requirements of the current one are still unvalidated.
 docs/        vision, feasibility report, decisions log
 extension/   Chromium MV3 extension (desktop) — shared/ code is reused on iPhone
 userscript/  userscript metadata header (iPhone version)
-scripts/     build-userscript.js → dist/instagram-clean.user.js
+scripts/     build-userscript.js → dist/ (.user.js + .meta.js), check-dist.js
+dist/        built userscript, COMMITTED (iPhone installs from GitHub raw)
+.githooks/   pre-commit: refuses commits with a stale dist/
 tools/       phase0-probe.js (DevTools) + research/browser.js (Playwright, dev only)
 tests/       manual test checklist and log
 ```

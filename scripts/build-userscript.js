@@ -1,27 +1,31 @@
-// Builds dist/instagram-clean.user.js for the iPhone (Userscripts app in Safari)
-// from the SAME shared code used by the Chrome/Edge extension.
+// Builds the iPhone userscript from the SAME shared code used by the Chrome/Edge extension:
+//   dist/instagram-clean.user.js  — the full script (installed from its raw GitHub URL)
+//   dist/instagram-clean.meta.js  — header only; the Userscripts app reads it (@updateURL)
+//                                   to see whether a newer @version exists
 //
-// Usage (from the project folder):
-//   node scripts/build-userscript.js
-//
-// Optional: also copy the result into your iCloud Drive Userscripts folder:
-//   PowerShell:  $env:ICLOUD_USERSCRIPTS_DIR="$HOME\iCloudDrive\Userscripts"; node scripts/build-userscript.js
+// Usage (from the project folder):  npm run build   (= node scripts/build-userscript.js)
+// dist/ is committed: always rebuild before committing (the pre-commit hook checks it).
 
 const fs = require("fs");
 const path = require("path");
 
 const root = path.join(__dirname, "..");
-const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
+const DIST = path.join(root, "dist");
+const FILES = { user: "instagram-clean.user.js", meta: "instagram-clean.meta.js" };
 
-const manifest = JSON.parse(read("extension/manifest.json"));
-const header = read("userscript/header.js").replace("{{VERSION}}", manifest.version);
+// Git on Windows may check files out with CRLF; the output always uses LF.
+const read = (p) => fs.readFileSync(path.join(root, p), "utf8").replace(/\r\n/g, "\n");
 
-// Same file order as manifest.json content_scripts.js
-const jsFiles = manifest.content_scripts[0].js;
-const cssFiles = manifest.content_scripts[0].css;
+function build() {
+  const manifest = JSON.parse(read("extension/manifest.json"));
+  const header = read("userscript/header.js").replace("{{VERSION}}", manifest.version).trimEnd() + "\n";
 
-const css = cssFiles.map((f) => read("extension/" + f)).join("\n");
-const cssInjector = `
+  // Same file order as manifest.json content_scripts.js
+  const jsFiles = manifest.content_scripts[0].js;
+  const cssFiles = manifest.content_scripts[0].css;
+
+  const css = cssFiles.map((f) => read("extension/" + f)).join("\n");
+  const cssInjector = `
 // --- injected CSS (from ${cssFiles.join(", ")}) ---
 (function () {
   const css = ${JSON.stringify(css)};
@@ -36,19 +40,17 @@ const cssInjector = `
 })();
 `;
 
-const body = jsFiles.map((f) => `\n// --- ${f} ---\n${read("extension/" + f)}`).join("\n");
+  const body = jsFiles.map((f) => `\n// --- ${f} ---\n${read("extension/" + f)}`).join("\n");
+  return { user: `${header}\n${cssInjector}${body}`, meta: header };
+}
 
-const output = `${header}\n${cssInjector}${body}`;
+module.exports = { build, DIST, FILES };
 
-const distDir = path.join(root, "dist");
-fs.mkdirSync(distDir, { recursive: true });
-const outFile = path.join(distDir, "instagram-clean.user.js");
-fs.writeFileSync(outFile, output);
-console.log("Built", outFile);
-
-const icloud = process.env.ICLOUD_USERSCRIPTS_DIR;
-if (icloud) {
-  fs.mkdirSync(icloud, { recursive: true });
-  fs.copyFileSync(outFile, path.join(icloud, "instagram-clean.user.js"));
-  console.log("Copied to", icloud);
+if (require.main === module) {
+  const out = build();
+  fs.mkdirSync(DIST, { recursive: true });
+  for (const k of Object.keys(FILES)) {
+    fs.writeFileSync(path.join(DIST, FILES[k]), out[k]);
+    console.log("Built", path.join("dist", FILES[k]));
+  }
 }

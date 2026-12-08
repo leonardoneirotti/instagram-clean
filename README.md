@@ -23,25 +23,40 @@ surfaces on instagram.com while keeping posts, Stories, DMs, profiles, likes and
 4. Open https://www.instagram.com — the Reels link in the sidebar should be gone.
 5. After changing code: click the **reload** icon on the extension card, then refresh Instagram.
 
-## Install on iPhone (no Mac needed)
+## Install on iPhone (no Mac, no iCloud needed)
 
-1. On the PC, build the userscript: `node scripts/build-userscript.js`
-   → creates `dist/instagram-clean.user.js`.
-2. Copy that file to a folder in **iCloud Drive** (e.g. `iCloud Drive\Userscripts`)
-   using iCloud for Windows. Tip: set `ICLOUD_USERSCRIPTS_DIR` and the build script copies it for you.
-3. On the iPhone, install **Userscripts** (free, App Store) and open it once:
-   set its scripts directory to that iCloud Drive folder.
-4. Settings → Apps → Safari → Extensions → Userscripts → turn on, allow **instagram.com**.
-5. Open https://www.instagram.com in Safari. Optional: Share → Add to Home Screen.
+1. Install **Userscripts** (free, App Store) and open it once.
+2. Settings → Apps → Safari → Extensions → **Userscripts** → on, and allow it on **instagram.com**
+   (or All Websites).
+3. In Safari, open the install link:
+   **https://raw.githubusercontent.com/leonardoneirotti/instagram-clean/main/dist/instagram-clean.user.js**
+4. Tap the page menu next to the address bar → **Userscripts** → follow the install prompt.
+5. Open https://www.instagram.com in Safari.
+
+**Updates:** the script's `@updateURL` points to `dist/instagram-clean.meta.js`. Userscripts checks
+it periodically and shows newer versions in its popup. If an update doesn't show up, open the
+install link again.
+
+## Development (Windows)
+
+```powershell
+npm install      # dev tools only (Playwright for research); also enables the git hook
+npm run build    # rebuild dist/ (the iPhone userscript) from extension/
+npm test         # URL-rule unit tests
+```
+`dist/` is committed because the iPhone installs from it. A pre-commit hook (and CI) refuses a
+commit when `dist/` is out of date: run `npm run build` and `git add dist/`.
 
 ## Project structure
 
 | Folder | Contents |
 |---|---|
 | `docs/` | Project vision & roadmap, feasibility report, decisions |
-| `extension/` | Desktop extension source |
-| `userscript/` + `scripts/` | iPhone userscript header and build script |
-| `tests/` | Manual test checklist and results |
+| `extension/` | Desktop extension source (the shared code lives in `extension/src/shared/`) |
+| `userscript/` + `scripts/` | iPhone userscript header, build and dist check |
+| `dist/` | Built userscript (`.user.js`) and its update header (`.meta.js`) |
+| `tests/` | Manual test log and unit tests |
+| `tools/` | Research helpers (DevTools probe, Playwright research browser) |
 
 ## License
 MIT — see `LICENSE`.

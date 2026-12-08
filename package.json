@@ -6,10 +6,16 @@
   "license": "MIT",
   "scripts": {
     "build": "node scripts/build-userscript.js",
+    "check": "node scripts/check-dist.js",
     "test": "node --test \"tests/**/*.test.js\"",
-    "research": "node tools/research/browser.js"
+    "research": "node tools/research/browser.js",
+    "prepare": "git config core.hooksPath .githooks"
   },
   "devDependencies": {
     "playwright": "^1.65.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leonardoneirotti/instagram-clean.git"
   }
 }

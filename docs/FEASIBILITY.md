@@ -17,7 +17,7 @@ Usernames in this report are replaced with `xxx`; post ids are kept only where n
 | Chrome 158 | ✅ installed. Since Chrome 137 branded Chrome ignores `--load-extension`, so automated tests use Playwright's Chromium (manual "Load unpacked" in Chrome still works) |
 | Edge | ✅ installed |
 | Playwright 1.65.2 + Chromium (dev dependency) | ✅ installed 2026-12-07 |
-| iCloud for Windows / `%USERPROFILE%\iCloudDrive` | ❌ not found: must be installed |
+| iCloud for Windows | not used: the iPhone installs from the GitHub raw link (owner decision 2026-12-08) |
 | `node scripts/build-userscript.js` | ✅ builds `dist/instagram-clean.user.js`, syntax check passes |
 | Extension loads in Chromium without errors | ✅ 2026-12-07: state ENABLED, 0 manifest errors, 0 runtime errors, 0 install warnings, host access `https://www.instagram.com/*` |
 
@@ -132,8 +132,9 @@ Desktop emulation (2026-12-07) shows the mobile web layout. Real iPhone behaviou
 |---|---|
 | Userscript works in iPhone emulation (desktop Chromium) | ✅ 2026-12-07: bottom-bar Reels hidden, `/reels/` → `/`, profile Reels tab hidden, followed `/xxx/reel/<id>/` opens normally |
 | Script runs in iframes too (`loaded` logged 3× per page) | fixed in v0.2.0 with `@noframes` (✅ emulation) |
-| Userscripts app installed, directory set to iCloud Drive folder | **to verify** |
-| iCloud Drive syncs the file from Windows to iPhone | **to verify** |
+| Userscripts app installed and enabled in Safari | **to verify** |
+| Install from the raw GitHub link (`.user.js`) via the Userscripts popup | **to verify** |
+| Updates via `@updateURL` → `dist/instagram-clean.meta.js` | **to verify** (Userscripts docs: periodic check, shown in the popup; the docs warn the update process is incomplete, their issue #248) |
 | Script listed and enabled for instagram.com in Safari | **to verify** |
 | Runs at document-start (Reels tab hidden with no flash) | **to verify** |
 | Still runs when Instagram is opened from a Home Screen icon | **to verify** (risk: Home Screen web apps may not run Safari extensions) |
@@ -151,7 +152,7 @@ Desktop emulation (2026-12-07) shows the mobile web layout. Real iPhone behaviou
 | Desktop video clicks go to `/reels/<id>/` | Current redirect would block friends' videos | Rewrite to `/p/<id>/` instead of redirecting home (section 8) |
 | Hidden bottom-bar item leaves a gap on mobile | Cosmetic | Hide the tab's container, not only the link (Phase 2) |
 | Home Screen web app doesn't run Userscripts | iPhone shortcut shows Reels | Open via Safari, or add the shortcut with "Open as Web App" off (**to verify**) |
-| iCloud file not downloaded on iPhone | Old/no script runs | In Files app, keep the Userscripts folder downloaded |
+| Userscripts doesn't pick up an update | Old script runs | Bump `version` every release; reopen the install link manually |
 | Mobile web lacks features (posting, DMs…) | Can't fully replace the app | Record in section 4 |
 | Automated research browser | Instagram may flag the new "device" | Research is read-only and modest; the extension itself does no automation |
 

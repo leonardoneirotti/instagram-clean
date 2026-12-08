@@ -1,0 +1,6 @@
+# Normalise line endings in the repo; hooks and the published userscript are always LF.
+* text=auto
+.githooks/* text eol=lf
+dist/* text eol=lf
+*.png binary
+*.docx binary

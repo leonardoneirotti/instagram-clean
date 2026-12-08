@@ -1,5 +1,8 @@
 # Start here
 
+> Historical: this was the very first setup note and prompt (2026-12-07). The iPhone route has
+> since changed: no iCloud, the userscript is installed from GitHub (see README).
+
 1. Extract this zip into Downloads → you get `Downloads\instagram-clean\instagram-clean`
    (the owner's working copy lives there; it is the only copy).
 2. Open a terminal (PowerShell) in that folder:

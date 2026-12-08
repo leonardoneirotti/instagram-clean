@@ -1,0 +1,4 @@
+#!/bin/sh
+# Blocks a commit when dist/ (the iPhone userscript) was not rebuilt after source changes.
+# Enabled by `npm install` (package.json "prepare" sets core.hooksPath to .githooks).
+node scripts/check-dist.js --staged
