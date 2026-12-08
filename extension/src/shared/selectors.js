@@ -26,6 +26,16 @@
   // Mobile tiles have no <video>, so the icon is the only marker there.
   const EXPLORE_REEL_TILES = ['a[href^="/p/"]:has(svg[aria-label="Reel"])', 'a[href^="/p/"]:has(video)'];
 
+  // Every Explore tile. Structure (desktop and mobile, 2026-12-08): container → rows → cells,
+  // each cell wrapping one tile. filter.js marks them (data-igclean-grid/-row/-cell) and the
+  // CSS twin re-flows the remaining photos into one 3-column grid, so hidden reels leave no gaps.
+  const EXPLORE_TILE = 'main a[href^="/p/"]';
+
+  // "For you" feed controls (removed, owner decision 2026-12-08). CSS twin only:
+  // desktop: the For you / Following tab bar (the only [role="tablist"] on the home page);
+  // mobile: the back arrow of the "‹ Following" header, a link to /?variant=home.
+  const FOR_YOU_UI = ['html[data-igclean-page="home"] [role="tablist"]', 'a[href="/?variant=home"] svg'];
+
   // Pages where page-scoped rules apply (value of <html data-igclean-page>).
   const PAGES = [
     { name: "explore", pattern: /^\/explore\/?$/ },
@@ -66,10 +76,11 @@
     { name: "singleReel", pattern: /^\/reel\/([A-Za-z0-9_-]+)\/?$/, to: (m) => `/p/${m[1]}/` },
   ];
 
-  // Home opens the Following feed by default (owner decision 2026-12-07).
-  // "For you" (/?variant=home) stays reachable through its tab.
-  const HOME = { path: "/", param: "variant", defaultValue: "following" };
+  // Home always shows the Following feed (owner decisions 2026-12-07 and 2026-12-08):
+  // "For you" (/?variant=home) is removed; any other variant goes to Following.
+  // "Favorites" (/?variant=favorites, a feed of chosen followed accounts) stays.
+  const HOME = { path: "/", param: "variant", defaultValue: "following", allowed: ["following", "favorites"] };
 
   global.IGClean = global.IGClean || {};
-  Object.assign(global.IGClean, { SELECTORS, EXPLORE_REEL_TILES, PAGES, FEED, TEXT, REDIRECTS, HOME });
+  Object.assign(global.IGClean, { SELECTORS, EXPLORE_REEL_TILES, EXPLORE_TILE, FOR_YOU_UI, PAGES, FEED, TEXT, REDIRECTS, HOME });
 })(typeof window !== "undefined" ? window : globalThis);

@@ -4,43 +4,49 @@ Mark each item: ✅ works · ❌ broken · ⚠️ partial · — not tested
 
 Columns:
 - **Chrome**: extension in Chromium (Playwright 1.65.2 Chromium; same engine as Chrome), desktop
-  1366×860, Instagram UI in English.
+  1366×860.
 - **iPhone emul.**: `dist/instagram-clean.user.js` injected at document start (honouring
-  `@noframes`) in Playwright "iPhone 15 Pro" emulation (iOS Safari user agent), English UI.
+  `@noframes`) in Playwright "iPhone 15 Pro" emulation (iOS Safari user agent).
   This is not a real iPhone.
 - **iPhone Safari**: real iPhone with the Userscripts app (owner).
+- Both automated columns were run with the Instagram UI in **English and Italian**. Italian came
+  from the browser language (`--locale=it-IT`); the account's language setting was not changed.
 
-Automated URL-rule tests: `npm test` (tests/redirect.test.js), 4/4 pass on 2026-12-07.
+Automated URL-rule tests: `npm test` (tests/redirect.test.js), 4/4 pass on 2026-12-08.
 
-Latest run: **2026-12-07, v0.2.0 (Phase 2)**. Read-only: nothing was liked, commented, posted
-or sent; no Stories or DM threads were opened.
+Latest run: **2026-12-08, v0.3.0 (Phase 3 on the PC)**. Read-only: nothing was liked, commented,
+posted or sent. One Story was viewed per layout (no reply); the DM inbox list was loaded, no
+thread was opened.
 
 | # | Surface | Expected | Chrome | Edge | iPhone emul. | iPhone Safari | Notes |
 |---|---|---|---|---|---|---|---|
-| 1 | Home feed | Opens the Following feed; photos/carousels visible, no suggested reels | ✅ | — | ✅ | — | `/` → `/?variant=following` before Instagram loads |
-| 2 | "For you" feed (`/?variant=home`) | Still reachable; suggested reels hidden, everything else stays | ✅ | — | ✅ | — | Not redirected. Desktop: 9 posts seen, 1 suggested reel hidden; 5 suggested photos, 1 followed post, 2 ads kept. Mobile: 14 posts seen, 1 hidden; 6 suggested non-reels, 4 followed, 3 ads kept |
-| 3 | Video from a followed account | Opens and plays | ✅ | — | ✅ | — | Desktop: click on the feed video → `/p/<id>/` in-app (no reload), video playing (+2.5 s in 2.5 s), Back returns to the feed. Mobile: plays inline in the feed (tap doesn't navigate); its link opens the single post `/xxx/reel/<id>/`, playing |
-| 4 | Reels tab in nav | Hidden, no gap | ✅ | — | ✅ | — | Mobile bottom bar: 4 icons evenly spaced (fixed in v0.2.0) |
-| 5 | Suggested reels in feed | Hidden | ✅ | — | ✅ | — | Small sample (1 per layout); structural Follow-button detection |
-| 6 | Direct link to `/reels/` | Redirected to home | ✅ | — | — | — | Lands on `/?variant=following`. Mobile: ✅ in v0.1.0, not re-run |
-| 7 | Stories | Work normally | — | — | — | — | Not opened (viewing sends "seen") |
-| 8 | Direct Messages | Work normally | ⚠️ | — | — | — | Inbox page loads; only the nav Reels slot is hidden there. Threads not opened |
-| 9 | Profiles (own + others) | Work, Reels tab hidden | ✅ | — | ✅ | — | `@instagram`: Reels tab hidden; Videos/Reposts/Tagged tabs and video tiles stay |
-| 10 | Search / Explore | Work, Reels suppressed | ⚠️ | — | ⚠️ | — | 0 reel tiles visible, 6/20 photo tiles remain. Rows keep empty cells (cosmetic, Phase 3) |
+| 1 | Home feed | Opens the Following feed; photos/carousels visible, no suggested reels | ✅ | — | ✅ | — | `/` → `/?variant=following` before Instagram loads (en + it) |
+| 2 | "For you" feed removed | `/?variant=home` → Following; no way to switch to For you | ✅ | — | ✅ | — | Desktop: For you/Following tab bar hidden; a Home click from Explore lands on Following, tab bar still hidden. Mobile: header shows "Following" without the back arrow; tapping the title stays on Following with no reload (en + it) |
+| 3 | Video from a followed account | Opens and plays | ✅ | — | ✅ | — | Desktop: click on the feed video → `/p/<id>/` in-app, video advancing 1 s → 7 s over 8 s (en); playing (it). Mobile: plays inline; its link opens `/xxx/reel/<id>/`, playing (en + it) |
+| 4 | Reels tab in nav | Hidden, no gap | ✅ | — | ✅ | — | Mobile bottom bar: 4 icons evenly spaced (en + it) |
+| 5 | Suggested reels in feed | Hidden | ✅ | — | ✅ | — | Only matters if a suggestion ever appears in Following (none seen). Italian, shared filter run on the For you feed: 2 suggested reels (header button "Segui", no icon) both hidden. English: v0.2.0 results |
+| 6 | Direct link to `/reels/` | Redirected to home | ✅ | — | ✅ | — | Lands on `/?variant=following` (mobile: Italian run) |
+| 7 | Stories | Work normally | ✅ | — | ✅ | — | Desktop: first Story in the tray (12 items) opened, picture shown, Escape → back to Following. Mobile: video Story playing. Only the nav Reels slot hidden. No reply sent |
+| 8 | Direct Messages | Inbox list works | ✅ | — | ✅ | — | Inbox list: 21 rows (desktop), 27 (mobile), nothing hidden in it. Threads not opened |
+| 9 | Profiles (own + others) | Work, Reels tab hidden | ✅ | — | ✅ | — | `@instagram`: Reels tab hidden (en + it); other tabs and video tiles stay |
+| 10 | Search / Explore | Work, Reels suppressed, no gaps | ✅ | — | ✅ | — | Remaining photos re-flow into 3 columns, no empty cells. Desktop: 13/20 tiles visible, 0 reels; after 8 scrolls 92 loaded, 52 visible, 0 reels. Mobile: 26/44 visible, 3 columns, 0 reels (en + it) |
 | 11 | Likes & comments | Work normally | — | — | — | — | Not tested (read-only) |
-| 12 | Navigation without reload | Filters still applied | ✅ | — | ✅ | — | Explore → Home link: Following feed, nav Reels still hidden |
-| 13 | Single reel link `/reel/<id>/` | Opens the same post at `/p/<id>/` | ✅ | — | ✅ | — | Owner decision 2026-12-07. Mobile: video playing. `/xxx/reel/<id>/` (profile/feed permalinks) untouched |
-| 14 | Suggested reel vs followed account's video in feed | Suggested hidden, followed visible | ✅ | — | ✅ | — | See rows 2 and 3 |
-| 15 | Extension loads without errors | No errors | ✅ | — | n/a | n/a | v0.1.0: 0 errors on chrome://extensions. v0.2.0: no console errors from the extension (chrome://extensions not rechecked) |
-| 16 | `[Instagram Clean] loaded` in console | Logged once per page | ✅ | — | ✅ | — | Emulation fixed by `@noframes` |
-| 17 | Reels viewer link `/reels/<id>/` | Opens `/p/<id>/` | ✅ | — | ✅ | — | Full load and in-app click both tested on desktop; mobile full load, video playing |
-| 18 | Audio page `/reels/audio/<id>/` | Redirected to home | ✅ | — | — | — | Owner decision 2026-12-07 |
-| 19 | Italian UI | Same results | — | — | — | — | Italian strings seen in Phase 2 research (`Segui`, `Sponsorizzato`, `Reel`); filter not yet run with Italian UI |
+| 12 | Navigation without reload | Filters still applied | ✅ | — | ✅ | — | Explore → Home link: Following feed, nav Reels and For you tab still hidden |
+| 13 | Single reel link `/reel/<id>/` | Opens the same post at `/p/<id>/` | ✅ | — | ✅ | — | v0.2.0. `/xxx/reel/<id>/` (profile/feed permalinks) untouched |
+| 14 | Suggested reel vs followed account's video in feed | Suggested hidden, followed visible | ✅ | — | ✅ | — | See rows 3 and 5 |
+| 15 | Extension loads without errors | No errors | ✅ | — | n/a | n/a | No console errors from the extension (en + it) |
+| 16 | `[Instagram Clean] loaded` in console | Logged once per page | ✅ | — | ✅ | — | |
+| 17 | Reels viewer link `/reels/<id>/` | Opens `/p/<id>/` | ✅ | — | ✅ | — | Mobile Italian run: full load → `/p/<id>/`, playing |
+| 18 | Audio page `/reels/audio/<id>/` | Redirected to home | ✅ | — | — | — | v0.2.0 |
+| 19 | Italian UI | Same results | ✅ | — | ✅ | — | Rows 1–6, 9, 10, 17 re-run in Italian |
+| 20 | Favorites feed `/?variant=favorites` | Kept (followed accounts only) | — | — | — | — | Not redirected (unit test); not opened in the browser |
 
 ## Known false positives / missed Reels / issues
-- 2026-12-07: For you feed went blank twice during fast automated scrolling (desktop and mobile,
-  each time after a suggested reel was hidden). Not reproduced in 2 follow-up runs (feed kept
-  loading after a hidden post). Probably Instagram loading during fast scrolling: **to verify** in
-  normal use.
-- 2026-12-07: Explore grid keeps empty cells where reel tiles were (cosmetic).
-- A suggested post is only hidden if it is a reel; suggested photos and ads stay (by design).
+- Fixed in v0.3.0: Explore empty cells (grid re-flow); mobile "Following" title tap reloaded the
+  page (the title links to For you; the click is now ignored when already on Following).
+- No longer applicable: the For you feed going blank during fast automated scrolling (2026-12-07)
+  — For you is removed in v0.3.0.
+- Explore keeps its own "For you / Not personalized" header (desktop). It belongs to Explore,
+  not the home feed, and is left alone.
+- A suggested post is only hidden if it is a reel; suggested photos and ads stay (by design;
+  the Following feed showed none).

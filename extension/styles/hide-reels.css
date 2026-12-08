@@ -14,3 +14,39 @@ html[data-igclean-page="explore"] a[href^="/p/"]:has(svg[aria-label="Reel"]),
 html[data-igclean-page="explore"] a[href^="/p/"]:has(video) {
   display: none !important;
 }
+
+/* EXPLORE_TILE grid re-flow: container → rows → cells (marked by filter.js).
+   The rows dissolve and the remaining photos fill one 3-column grid, without gaps. */
+html[data-igclean-page="explore"] [data-igclean-grid] {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 2px !important;
+  height: auto !important;
+}
+html[data-igclean-page="explore"] [data-igclean-grid] > :not([data-igclean-row]) {
+  grid-column: 1 / -1;
+}
+html[data-igclean-page="explore"] [data-igclean-row] {
+  display: contents !important;
+}
+html[data-igclean-page="explore"] [data-igclean-cell] {
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  width: auto !important;
+  height: auto !important;
+  grid-area: auto !important;
+  margin: 0 !important;
+  overflow: hidden;
+}
+html[data-igclean-page="explore"] [data-igclean-cell] > a {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* FOR_YOU_UI: "For you" feed removed (owner decision 2026-12-08) */
+html[data-igclean-page="home"] [role="tablist"],
+a[href="/?variant=home"] svg {
+  display: none !important;
+}

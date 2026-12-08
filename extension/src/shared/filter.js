@@ -14,9 +14,8 @@
     return true;
   }
 
-  // Hide a link together with its wrapper "slot" (the chain of single-child parents),
-  // so a flex row such as the mobile bottom tab bar doesn't keep an empty gap.
-  function hideSlot(link) {
+  // A link's wrapper "slot": the chain of single-child parents around it.
+  function slotOf(link) {
     let node = link;
     for (let depth = 0; depth < 6; depth++) {
       const parent = node.parentElement;
@@ -24,7 +23,27 @@
       if (parent.children.length !== 1 || parent.querySelectorAll("a").length !== 1) break;
       node = parent;
     }
-    hide(node);
+    return node;
+  }
+
+  // Hide a link together with its slot, so a flex row such as the mobile bottom tab bar
+  // doesn't keep an empty gap.
+  function hideSlot(link) {
+    hide(slotOf(link));
+  }
+
+  // Explore: mark container → rows → cells so the CSS twin can re-flow the remaining tiles
+  // into one 3-column grid (no gaps where reels were hidden).
+  function markExploreGrid(root) {
+    for (const tile of root.querySelectorAll(ns.EXPLORE_TILE)) {
+      const cell = slotOf(tile);
+      const row = cell.parentElement;
+      const grid = row && row.parentElement;
+      if (!grid || grid.tagName === "MAIN") continue;
+      if (!cell.hasAttribute("data-igclean-cell")) cell.setAttribute("data-igclean-cell", "");
+      if (!row.hasAttribute("data-igclean-row")) row.setAttribute("data-igclean-row", "");
+      if (!grid.hasAttribute("data-igclean-grid")) grid.setAttribute("data-igclean-grid", "");
+    }
   }
 
   function hideSlots(root, selectorList) {
@@ -91,7 +110,10 @@
     const page = markPage();
     for (const list of Object.values(ns.SELECTORS)) hideSlots(root, list);
     const result = { page, suggestedReels: 0 };
-    if (page === "explore") hideSlots(root, ns.EXPLORE_REEL_TILES);
+    if (page === "explore") {
+      hideSlots(root, ns.EXPLORE_REEL_TILES);
+      markExploreGrid(root);
+    }
     if (page === "home") result.suggestedReels = hideSuggestedReels(root);
     return result;
   }
@@ -103,7 +125,7 @@
       if (m) return rule.to(m);
     }
     const H = ns.HOME;
-    if (pathname === H.path && !new URLSearchParams(search).has(H.param)) {
+    if (pathname === H.path && !H.allowed.includes(new URLSearchParams(search).get(H.param))) {
       return `${H.path}?${H.param}=${H.defaultValue}`;
     }
     return null;

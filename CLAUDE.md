@@ -8,8 +8,8 @@ Work through the phases **sequentially**. Do not start a later phase while criti
 requirements of the current one are still unvalidated.
 
 ## Current status
-- Phase: **2 — Desktop filtering, implemented (v0.2.0)**, started on the owner's instruction
-  while the real-iPhone part of Phase 0 (FEASIBILITY §4–6) runs in parallel.
+- Phase: **3 — Testing & reliability, PC part done (v0.3.0)**. Waiting for the owner's
+  real-iPhone check (FEASIBILITY §4–6, TEST_LOG "iPhone Safari" column).
 - Update this section at the end of every session.
 
 ### Done (session 1, 2026-12-07)
@@ -52,12 +52,20 @@ requirements of the current one are still unvalidated.
   - Tested with the extension ON (desktop + iPhone emulation): followed video opens and plays at
     `/p/<id>/`; see `tests/TEST_LOG.md`.
 
+### Session 3 (2026-12-08)
+- Published: public repo `leonardoneirotti/instagram-clean`, `dist/` committed, iPhone installs
+  from the raw URL (no iCloud). Pre-commit hook + CI check that `dist/` matches the sources.
+- **For you removed** (owner): `/` with any `variant` except `following`/`favorites` →
+  `/?variant=following`; desktop tab bar and mobile header back arrow hidden (`FOR_YOU_UI`).
+- **Explore gaps closed**: `filter.js` marks grid/rows/cells, CSS re-flows them into 3 columns.
+- Phase 3 on the PC (v0.3.0): Stories (one viewed, no reply), DM inbox list (no thread opened),
+  Italian UI via `--locale=it-IT` (account settings untouched) — all ✅, see `tests/TEST_LOG.md`.
+
 ### Next
-1. (iCloud dropped 2026-12-08.) Owner installs Userscripts and the script from the raw GitHub link.
-2. Owner runs the short iPhone check and replies with the template; Claude records them in FEASIBILITY §4–6 and the TEST_LOG "iPhone Safari" column.
-3. Still to verify: Italian UI with the filter on, Stories/DMs with the filter on, the
-   intermittent blank For-you feed (TEST_LOG known issues), Explore empty cells (Phase 3).
-4. Phase 3 (testing & reliability) only after the owner confirms Phase 2 and the iPhone results.
+1. Owner installs Userscripts + the script from the raw GitHub link and runs the short check;
+   Claude records the replies in FEASIBILITY §4–6 and the TEST_LOG "iPhone Safari" column.
+2. After the iPhone results: set `DEBUG = false` in content.js, release, then Phase 4.
+3. Not tested yet: Favorites feed, Edge, likes/comments (read-only rule).
 
 ## Environment
 - Owner works on **Windows** with Claude Code. Main phone: **iPhone**.
@@ -77,6 +85,7 @@ requirements of the current one are still unvalidated.
   `/reel/<id>/`. Videos from followed accounts stay viewable. URL rules (owner, 2026-12-07):
   only `/reels/` and `/reels/audio/<id>/` go home; `/reels/<id>/` and `/reel/<id>/` open the
   same post at `/p/<id>/`; `/<user>/reel/<id>/` and `/p/<id>/` are never redirected.
+  Home is always the Following feed: "For you" is removed (owner, 2026-12-08).
 - No backend, no database, no analytics, no network requests from the extension.
 - Never store or read Instagram credentials. Never bypass authentication or security.
 - All Instagram selectors live in `extension/src/shared/selectors.js` (and its CSS twin

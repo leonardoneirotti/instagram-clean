@@ -174,7 +174,7 @@ Selectors for option (b), for `extension/src/shared/selectors.js` + `hide-reels.
 | `reelsNavLinks` | `a[href="/reels/"]` (CSS). JS: also hide the tab's slot in the bottom bar so no gap remains | ✅ desktop + mobile |
 | `profileReelsTab` | `a[href$="/reels/"]` (CSS); keep as is | ✅ desktop + mobile |
 | `exploreReels` | Only when `location.pathname` starts with `/explore/`: `a[href^="/p/"]:has(svg[aria-label="Reel"])`, plus `a[href^="/p/"]:has(video)` on desktop | ✅ both; visual result (holes in the grid) **to verify** |
-| `suggestedReels` | JS, not CSS: an `article` that is a **reel** (desktop: has `a[href^="/reels/"]:not([href^="/reels/audio/"])`; mobile: has `a[href*="/reel/"]`) **and** is **suggested** (contains a `role=button` whose text is "Follow"/"Segui", or the text "Suggested for you"/"Suggeriti per te") → hide the article | ✅ markers found; Italian strings **to verify** |
+| `suggestedReels` | JS, not CSS: an `article` that is a **reel** (desktop: has `a[href^="/reels/"]:not([href^="/reels/audio/"])`; mobile: has `a[href*="/reel/"]`) **and** is **suggested** (contains a `role=button` whose text is "Follow"/"Segui", or the text "Suggested for you"/"Suggeriti per te") → hide the article | ✅ implemented; Italian verified 2026-12-08 (2 suggested reels with "Segui" hidden) |
 
 URL rules (replacing `^/reels/` → home):
 | URL | Proposed action | Why |

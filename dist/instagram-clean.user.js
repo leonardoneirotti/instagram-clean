@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Instagram Clean
 // @namespace    https://github.com/leonardoneirotti/instagram-clean
-// @version      0.2.0
+// @version      0.3.0
 // @description  Use Instagram Web without Reels. No data collection.
 // @homepageURL  https://github.com/leonardoneirotti/instagram-clean
 // @updateURL    https://raw.githubusercontent.com/leonardoneirotti/instagram-clean/main/dist/instagram-clean.meta.js
@@ -15,7 +15,7 @@
 
 // --- injected CSS (from styles/hide-reels.css) ---
 (function () {
-  const css = "/* Instagram Clean — CSS-level hiding (applies instantly, before JS runs).\n   Keep this list in sync with src/shared/selectors.js.\n   JS (filter.js) additionally hides the link's wrapper slot and suggested reels. */\n\n/* reelsNavLinks: Reels tab in the main navigation */\na[href=\"/reels/\"],\n/* profileReelsTab: Reels tab on profile pages (/<username>/reels/) */\na[href$=\"/reels/\"] {\n  display: none !important;\n}\n\n/* EXPLORE_REEL_TILES: only on the Explore page (attribute set by filter.js) */\nhtml[data-igclean-page=\"explore\"] a[href^=\"/p/\"]:has(svg[aria-label=\"Reel\"]),\nhtml[data-igclean-page=\"explore\"] a[href^=\"/p/\"]:has(video) {\n  display: none !important;\n}\n";
+  const css = "/* Instagram Clean — CSS-level hiding (applies instantly, before JS runs).\n   Keep this list in sync with src/shared/selectors.js.\n   JS (filter.js) additionally hides the link's wrapper slot and suggested reels. */\n\n/* reelsNavLinks: Reels tab in the main navigation */\na[href=\"/reels/\"],\n/* profileReelsTab: Reels tab on profile pages (/<username>/reels/) */\na[href$=\"/reels/\"] {\n  display: none !important;\n}\n\n/* EXPLORE_REEL_TILES: only on the Explore page (attribute set by filter.js) */\nhtml[data-igclean-page=\"explore\"] a[href^=\"/p/\"]:has(svg[aria-label=\"Reel\"]),\nhtml[data-igclean-page=\"explore\"] a[href^=\"/p/\"]:has(video) {\n  display: none !important;\n}\n\n/* EXPLORE_TILE grid re-flow: container → rows → cells (marked by filter.js).\n   The rows dissolve and the remaining photos fill one 3-column grid, without gaps. */\nhtml[data-igclean-page=\"explore\"] [data-igclean-grid] {\n  display: grid !important;\n  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;\n  gap: 2px !important;\n  height: auto !important;\n}\nhtml[data-igclean-page=\"explore\"] [data-igclean-grid] > :not([data-igclean-row]) {\n  grid-column: 1 / -1;\n}\nhtml[data-igclean-page=\"explore\"] [data-igclean-row] {\n  display: contents !important;\n}\nhtml[data-igclean-page=\"explore\"] [data-igclean-cell] {\n  position: relative !important;\n  inset: auto !important;\n  transform: none !important;\n  width: auto !important;\n  height: auto !important;\n  grid-area: auto !important;\n  margin: 0 !important;\n  overflow: hidden;\n}\nhtml[data-igclean-page=\"explore\"] [data-igclean-cell] > a {\n  display: block;\n  width: 100%;\n  height: 100%;\n}\n\n/* FOR_YOU_UI: \"For you\" feed removed (owner decision 2026-12-08) */\nhtml[data-igclean-page=\"home\"] [role=\"tablist\"],\na[href=\"/?variant=home\"] svg {\n  display: none !important;\n}\n";
   const add = () => {
     const style = document.createElement("style");
     style.id = "igclean-style";
@@ -54,6 +54,16 @@
   // aria-label "Reel" is the same in English and Italian (checked 2026-12-07).
   // Mobile tiles have no <video>, so the icon is the only marker there.
   const EXPLORE_REEL_TILES = ['a[href^="/p/"]:has(svg[aria-label="Reel"])', 'a[href^="/p/"]:has(video)'];
+
+  // Every Explore tile. Structure (desktop and mobile, 2026-12-08): container → rows → cells,
+  // each cell wrapping one tile. filter.js marks them (data-igclean-grid/-row/-cell) and the
+  // CSS twin re-flows the remaining photos into one 3-column grid, so hidden reels leave no gaps.
+  const EXPLORE_TILE = 'main a[href^="/p/"]';
+
+  // "For you" feed controls (removed, owner decision 2026-12-08). CSS twin only:
+  // desktop: the For you / Following tab bar (the only [role="tablist"] on the home page);
+  // mobile: the back arrow of the "‹ Following" header, a link to /?variant=home.
+  const FOR_YOU_UI = ['html[data-igclean-page="home"] [role="tablist"]', 'a[href="/?variant=home"] svg'];
 
   // Pages where page-scoped rules apply (value of <html data-igclean-page>).
   const PAGES = [
@@ -95,12 +105,13 @@
     { name: "singleReel", pattern: /^\/reel\/([A-Za-z0-9_-]+)\/?$/, to: (m) => `/p/${m[1]}/` },
   ];
 
-  // Home opens the Following feed by default (owner decision 2026-12-07).
-  // "For you" (/?variant=home) stays reachable through its tab.
-  const HOME = { path: "/", param: "variant", defaultValue: "following" };
+  // Home always shows the Following feed (owner decisions 2026-12-07 and 2026-12-08):
+  // "For you" (/?variant=home) is removed; any other variant goes to Following.
+  // "Favorites" (/?variant=favorites, a feed of chosen followed accounts) stays.
+  const HOME = { path: "/", param: "variant", defaultValue: "following", allowed: ["following", "favorites"] };
 
   global.IGClean = global.IGClean || {};
-  Object.assign(global.IGClean, { SELECTORS, EXPLORE_REEL_TILES, PAGES, FEED, TEXT, REDIRECTS, HOME });
+  Object.assign(global.IGClean, { SELECTORS, EXPLORE_REEL_TILES, EXPLORE_TILE, FOR_YOU_UI, PAGES, FEED, TEXT, REDIRECTS, HOME });
 })(typeof window !== "undefined" ? window : globalThis);
 
 
@@ -121,9 +132,8 @@
     return true;
   }
 
-  // Hide a link together with its wrapper "slot" (the chain of single-child parents),
-  // so a flex row such as the mobile bottom tab bar doesn't keep an empty gap.
-  function hideSlot(link) {
+  // A link's wrapper "slot": the chain of single-child parents around it.
+  function slotOf(link) {
     let node = link;
     for (let depth = 0; depth < 6; depth++) {
       const parent = node.parentElement;
@@ -131,7 +141,27 @@
       if (parent.children.length !== 1 || parent.querySelectorAll("a").length !== 1) break;
       node = parent;
     }
-    hide(node);
+    return node;
+  }
+
+  // Hide a link together with its slot, so a flex row such as the mobile bottom tab bar
+  // doesn't keep an empty gap.
+  function hideSlot(link) {
+    hide(slotOf(link));
+  }
+
+  // Explore: mark container → rows → cells so the CSS twin can re-flow the remaining tiles
+  // into one 3-column grid (no gaps where reels were hidden).
+  function markExploreGrid(root) {
+    for (const tile of root.querySelectorAll(ns.EXPLORE_TILE)) {
+      const cell = slotOf(tile);
+      const row = cell.parentElement;
+      const grid = row && row.parentElement;
+      if (!grid || grid.tagName === "MAIN") continue;
+      if (!cell.hasAttribute("data-igclean-cell")) cell.setAttribute("data-igclean-cell", "");
+      if (!row.hasAttribute("data-igclean-row")) row.setAttribute("data-igclean-row", "");
+      if (!grid.hasAttribute("data-igclean-grid")) grid.setAttribute("data-igclean-grid", "");
+    }
   }
 
   function hideSlots(root, selectorList) {
@@ -198,7 +228,10 @@
     const page = markPage();
     for (const list of Object.values(ns.SELECTORS)) hideSlots(root, list);
     const result = { page, suggestedReels: 0 };
-    if (page === "explore") hideSlots(root, ns.EXPLORE_REEL_TILES);
+    if (page === "explore") {
+      hideSlots(root, ns.EXPLORE_REEL_TILES);
+      markExploreGrid(root);
+    }
     if (page === "home") result.suggestedReels = hideSuggestedReels(root);
     return result;
   }
@@ -210,7 +243,7 @@
       if (m) return rule.to(m);
     }
     const H = ns.HOME;
-    if (pathname === H.path && !new URLSearchParams(search).has(H.param)) {
+    if (pathname === H.path && !H.allowed.includes(new URLSearchParams(search).get(H.param))) {
       return `${H.path}?${H.param}=${H.defaultValue}`;
     }
     return null;
@@ -271,6 +304,8 @@
       if (!target) return;
       e.preventDefault();
       e.stopImmediatePropagation();
+      // Already there (e.g. the mobile "Following" title links to For you): nothing to do.
+      if (target === location.pathname + location.search) return;
       log("Link redirected:", url.pathname + url.search, "→", target);
       navigateInApp(target, "push");
     },

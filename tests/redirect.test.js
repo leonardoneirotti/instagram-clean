@@ -25,10 +25,12 @@ test("Reels viewer and single reel open as the same post", () => {
   assert.strictEqual(target("/reel/Ab_8-x2/"), "/p/Ab_8-x2/");
 });
 
-test("Home opens the Following feed unless a feed was chosen", () => {
+test("Home always shows the Following feed; For you is removed", () => {
   assert.strictEqual(target("/"), "/?variant=following");
-  assert.strictEqual(target("/", "?variant=home"), null); // "For you" stays reachable
+  assert.strictEqual(target("/", "?variant=home"), "/?variant=following"); // "For you"
+  assert.strictEqual(target("/", "?variant=anything"), "/?variant=following");
   assert.strictEqual(target("/", "?variant=following"), null); // no loop
+  assert.strictEqual(target("/", "?variant=favorites"), null); // Favorites stays
 });
 
 test("Posts, profiles and everything else are never redirected", () => {

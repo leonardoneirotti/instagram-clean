@@ -48,6 +48,8 @@
       if (!target) return;
       e.preventDefault();
       e.stopImmediatePropagation();
+      // Already there (e.g. the mobile "Following" title links to For you): nothing to do.
+      if (target === location.pathname + location.search) return;
       log("Link redirected:", url.pathname + url.search, "→", target);
       navigateInApp(target, "push");
     },
