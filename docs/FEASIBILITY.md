@@ -123,20 +123,30 @@ no profile Reels tab, Explore photos only), nothing odd. Rows not covered by the
 | Ordinary video posts play | ✅ owner 2026-12-08 (a friend's reel) | |
 | Stories: view | **to verify** | Emulation (2026-12-08, v0.5.0): full-screen viewer, tab bar hidden; tap right/left = next/previous story; fast swipe left/right = next/previous person; fast swipe down = close (Instagram's own gestures, worked in 2 of 3 emulated swipe-downs); Like and Send icons at the bottom. Photo letterboxed (≈28 px each side on a 390 × 664 viewport) |
 | Stories: post | **to verify** | Emulation: "Your story +" present |
-| Direct Messages: read/send | **to verify** | Emulation (2026-12-08): inbox is a full-height fixed screen (header, search, notes row, scrolling list), like the app. Chats not opened (owner rule), so the message bar above the iOS keyboard is untested |
+| Direct Messages: read/send | **to verify** | Emulation (2026-12-08): inbox is a full-height fixed screen (header, search, notes row, scrolling list), like the app. One chat opened read-only (owner permission, v0.6.0 session, content blurred): bubbles 18 px radius, 15 px text, pill message bar (radius 22 px) at the bottom, no tab bar, bar above the home-indicator area. Behaviour with the iOS keyboard untestable in Chromium |
 | Post a photo | **to verify** | Emulation: "Create" (+) at top |
 | Likes & comments | **to verify** | |
 | Notifications | **to verify** | Emulation: heart icon → `/notifications/` |
 | "Open in app" banners/nags | v0.4.0: "Use the app" bar hidden (✅ emulation), `apple-itunes-app` tag removed (real iPhone **to verify**) | One-time pop-ups seen in Phase 0 not reproducible on the research profile: not handled. The `apple-itunes-app` tag is in the first 8 KB of Instagram's HTML, so Safari may read it before the script can remove it: Safari's own grey banner may still appear (close it with ✕) |
-| Viewport / safe areas | Already set by Instagram | `viewport-fit=cover`; header fixed 44 px; tab bar 50 px + `env(safe-area-inset-bottom)` |
+| Viewport / safe areas | Already set by Instagram (bottom); top guarded by v0.6.0 | `viewport-fit=cover`; header fixed 44 px; tab bar 50 px + `env(safe-area-inset-bottom)`. Simulated Single Tab (390×715, bottom inset 34) and Hide Toolbar (390×797, insets 47/34): tab bar 84 px with 34 px padding, nothing cut off at the bottom. Instagram does **not** use the top inset for its header, Explore search bar or Messages screens (they stay at y=0); Stories do. Safari tabs report a top inset of 0 in portrait (Apple forum 699415), so this only matters if a mode reports one: v0.6.0 status-bar guard handles it |
 
 ### 4b. What can and can't feel like the app (2026-12-08)
 | Can (done or already there) | Can't, from a web page in Safari |
 |---|---|
-| Bottom tab bar, safe area, edge-to-edge posts, dark mode, Stories gestures, full-height inbox (Instagram already does these) | Hide Safari's address bar/toolbar from the page: only the owner can, with **AA → Hide Toolbar** |
-| "Use the app" bar, App Store tag, toolbar colour, tap flash, tab-bar long-press (v0.4.0 polish) | Full-screen web-app mode **with** the filter: extensions don't run in Home Screen web apps |
+| Bottom tab bar, safe area, edge-to-edge posts, dark mode, Stories gestures, full-height inbox, chat bubbles and message bar, system font (SF on iPhone), 24 px icons, no footers/"Meta" links when logged in (Instagram already does these; audited 2026-12-08 on home, Stories, Explore, profile, post, comments, inbox, one chat, Activity) | Hide Safari's address bar/toolbar from the page: only the owner can, with **AA → Hide Toolbar** |
+| "Use the app" bar, App Store tag, toolbar colour, tap flash, tab-bar long-press (v0.4.0); pressed-icon dimming, no link preview on grid tiles, no automatic text enlarging, status-bar guard (v0.6.0) | Full-screen web-app mode **with** the filter: extensions don't run in Home Screen web apps |
 | Home Screen icon that opens Safari (launcher, v0.5.0) | Push notifications, camera features, haptics, app-switcher entry of its own |
-| | Message bar above the keyboard in chats: untestable here (chats not opened; Chromium has no iOS keyboard), left to Instagram |
+| Launcher `?to=inbox` / `?to=activity` (v0.6.0) | Message bar above the keyboard in chats: untestable here (Chromium has no iOS keyboard), left to Instagram |
+| | Slide animations between screens (Instagram's site switches instantly); comments open as a page with the tab bar, not a sheet; full-screen camera for posting |
+| | Choosing or reusing Safari tabs from the launcher (iOS decides) |
+
+### 4c. Notifications without the app (research 2026-12-08)
+| Route | Works on iOS 18.7.8 with the filter? | Evidence |
+|---|---|---|
+| Web push in a Safari tab | ❌ | Web push exists only for Home Screen web apps (iOS 16.4+, WebKit "Web Push for Web Apps on iOS and iPadOS") |
+| Web push in Instagram's Home Screen web app | ⚠️ notifications maybe, filter no | Instagram has web push settings (`/push/web/settings/`: Your content, Interactions with you, Updates for you, …); unverified that it offers them on iOS. Tapping opens the web app, where Reels show |
+| Email | ⚠️ weak | Email notifications page (`/emails/settings/`): Reminders, Product, News, Emails about shops, Cart, Feedback, Support. No per-message or per-like email. No SMS option on these pages |
+| Native app for notifications + Shortcuts "App → Is Opened" automation → Open URLs launcher `go/?to=inbox` | ✅ design, real iPhone **to verify** | Apple Shortcuts guide: personal automations can run when an app opens, and can run without asking. A notification always opens its app; the automation then hands over to Safari |
 
 ## 5. Userscripts app (iPhone route: decided, no Mac)
 | Question | Status |

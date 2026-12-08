@@ -8,8 +8,9 @@ Work through the phases **sequentially**. Do not start a later phase while criti
 requirements of the current one are still unvalidated.
 
 ## Current status
-- Phase: **7 — Maintenance (v0.5.0: Home Screen launcher)**. Phases 0–6 complete. Real iPhone: 5-point check ✅ (iOS 18.7.8),
-  update v0.3.0 → v0.3.1 arrived ✅. Owner saw Reels in Instagram's own Home Screen icon (web app) → launcher (v0.5.0).
+- Phase: **7 — Maintenance (v0.6.0: look-and-feel + status-bar guard)**. Phases 0–6 complete. Real iPhone: 5-point check ✅ (iOS 18.7.8),
+  update v0.3.0 → v0.3.1 arrived ✅. Owner saw Reels in Instagram's own Home Screen icon (web app) → launcher (v0.5.0):
+  launcher on the real iPhone ✅ (Safari, Following, no Reels).
 - Update this section at the end of every session.
 
 ### Done (session 1, 2026-12-07)
@@ -89,8 +90,18 @@ requirements of the current one are still unvalidated.
 - Fix: URL rules followed to the final target in one step (`finalTarget` in content.js), guard re-check,
   re-check on `pageshow`/`visibilitychange`.
 
+### Session 6 (2026-12-08) — look and feel, v0.6.0
+- **Research browser pace (owner rule):** Instagram logged it out once after a few quick page loads.
+  Use in-app taps (tab bar links) instead of page.goto, pause 10–30 s between screens, no fast
+  scrolling. If it logs out again: STOP and tell the owner, never retry.
+- Audit of all main screens: already app-like (fonts, sizes, header, tab bar, chat). Added to polish:
+  pressed-icon dimming (+ passive touchstart so iOS applies :active), no link preview on grid tiles,
+  text-size-adjust, status-bar guard (POLISH.topBarMaxHeight / insetFullscreenPath / insetSkipPath).
+- Launcher `go/?to=inbox|activity`. Notifications research: FEASIBILITY §4c, README "iPhone: notifications".
+- Chat: owner allowed ONE chat read-only; screenshots blurred (inject a style before shooting).
+
 ### Next (Phase 7 — maintenance)
-0. Owner: on the real iPhone, v0.5.0 arrived; launcher icon opens Safari without Reels; which banner they still see (exact text).
+0. Owner: v0.6.0 arrived; Single Tab and Hide Toolbar look right; whether launcher taps open new tabs; any banner text; optional notification automation result.
 1. When the owner reports a broken surface: reproduce with the research browser, fix
    `selectors.js` + CSS twin, bump the version, rebuild, update TEST_LOG, push.
 2. Not tested yet: Favorites feed, Edge, likes/comments (read-only rule).

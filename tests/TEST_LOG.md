@@ -15,7 +15,7 @@ Columns:
 
 Automated URL-rule tests: `npm test` (tests/redirect.test.js), 4/4 pass on 2026-12-08.
 
-Latest run: **2026-12-08, v0.5.0 (Home Screen launcher + URL fix, rows 28–35)**: iPhone 14 emulation (English; light and dark for the launcher) and desktop; screenshots `v05-*`, `launcher-*`. Previous: **v0.4.0 (app polish, rows 21–27)**, iPhone emulation = Playwright "iPhone 14"
+Latest run: **2026-12-08, v0.6.0 (look-and-feel audit, status-bar guard, rows 36–44)**: iPhone 14 emulation (English), slow in-app navigation (owner request after a logout); screenshots `v06-*` (chat and inbox shots blurred). Before: **v0.5.0 (Home Screen launcher + URL fix, rows 28–35)**: iPhone 14 emulation (English; light and dark for the launcher) and desktop; screenshots `v05-*`, `launcher-*`. Previous: **v0.4.0 (app polish, rows 21–27)**, iPhone emulation = Playwright "iPhone 14"
 (390×664), light and dark, English and Italian; before/after screenshots in `.research/screenshots/`
 (`polish-before-*`, `polish-after-*`, not committed). Rows 1–20: v0.3.0 (Phase 3 on the PC). Read-only: nothing was liked, commented,
 posted or sent. One Story was viewed per layout (no reply); the DM inbox list was loaded, no
@@ -58,8 +58,18 @@ thread was opened.
 | 33 | Stories gestures | Like the app | n/a | — | ✅ | — | Instagram's own: tap left/right, fast swipe left/right = next/previous person, fast swipe down = close (2 of 3 emulated). Nothing added. Viewed only, no reply |
 | 34 | Home Stories row on the phone | Shown | n/a | — | ⚠️ | — | Once (first load after starting the browser) the row stayed empty with the script on; 6 later loads with and without the script all showed it. Not reproduced |
 | 35 | v0.5.0 regression | Rows 1, 4, 6, 7, 8, 10, 21 unchanged | ✅ | — | ✅ | — | Phone: Following + Stories row, 4 tab icons, inbox list, Explore 0 reels, "Use the app" bar hidden, App Store tag removed, `/reels/` → Following, 0 errors. Desktop: no polish attribute, For you tabs hidden, Explore 0 reels, 0 errors |
+| 36 | Look-and-feel audit | No website elements; layout like the app | n/a | — | ✅ | — | Home, Stories, Explore, profile, post, comments, inbox, one chat, Activity: no footer, "Meta"/legal links, app or sign-up prompts when logged in. Icons 24 px, text 14 px (system font), header 44 px, tab bar 50 px |
+| 37 | Single Tab layout (address bar at top) | Nothing cut off; tab bar at the bottom | n/a | — | ✅ | — | Simulated 390×715 + bottom inset 34: tab bar 84 px (34 px padding), comment box and chat message bar above it |
+| 38 | Hide Toolbar (simulated top inset 47 + bottom 34) | Nothing under the status bar | n/a | — | ✅ | — | v0.5.0: header, Explore search bar, inbox and chat headers at y=0 (under a status bar). v0.6.0 guard: header 47, Stories row 53→100, inbox icons from 57; Stories viewer left alone (reply bar 728–762 of 797). Back to inset 0: everything at its original place |
+| 39 | Status-bar guard with inset 0 (normal Safari) | Does nothing | n/a | — | ✅ | — | No `data-igclean-topinset`, body padding 0, header 0 |
+| 40 | Pressed-icon dimming | Icon at 45 % while pressed | n/a | — | ✅ | — | Mouse press in emulation: opacity 0.45; Chromium's raw touch events don't set `:active` (iOS Safari does with a touch listener, which the polish adds). Nothing was clicked |
+| 41 | One chat (owner permission) | Layout like the app, read-only | n/a | — | ✅ | — | Bubbles 18 px radius, message bar pill at the bottom, no tab bar. Nothing typed; names, messages and pictures blurred in the screenshots, not recorded |
+| 42 | Launcher `?to=` | inbox → Messages, activity → Activity, anything else → feed | n/a | — | ✅ | — | Local copy, iPhone emulation: `hasOwnProperty`, `../../evil`, `INBOX` → feed |
+| 43 | Notification settings read | Options listed, nothing changed | n/a | — | ✅ | — | Email: Reminders, Product, News, Shops, Cart, Feedback, Support. Push (web): Your content, Interactions, Updates, Orders, Also from Meta |
+| 44 | Desktop with v0.6.0 | Unchanged | ✅ | — | n/a | n/a | No polish/guard attributes, theme-color tags untouched, Reels nav and For you tabs hidden, 0 errors |
 
 ## Known false positives / missed Reels / issues
+- 2026-12-08: Instagram logged the research browser out once after a few quick page loads (Explore → profile). Since then: in-app taps, 10–30 s pauses, stop if it happens again.
 - Fixed in v0.3.0: Explore empty cells (grid re-flow); mobile "Following" title tap reloaded the
   page (the title links to For you; the click is now ignored when already on Following).
 - No longer applicable: the For you feed going blank during fast automated scrolling (2026-12-07)

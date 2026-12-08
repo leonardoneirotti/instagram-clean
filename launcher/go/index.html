@@ -10,6 +10,8 @@
   same Safari tab, where the Instagram Clean userscript runs.
   On purpose there is NO web-app manifest and NO apple-mobile-web-app-capable tag: without them
   iOS 18 opens the icon in Safari, not as a separate web app (where extensions don't run).
+  Optional ?to=inbox or ?to=activity opens Messages or Activity instead of the feed (for a
+  Shortcuts automation, see the README). Only these two values are accepted.
   No analytics, no cookies, no storage.
 -->
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
@@ -20,8 +22,10 @@
       (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
     var fromSetup = false;
     try { fromSetup = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
+    var pages = { inbox: "/direct/inbox/", activity: "/notifications/" };
+    var to = (location.search.match(/[?&]to=([a-z]+)/) || [])[1];
     if (!standalone && !fromSetup) {
-      location.replace("https://www.instagram.com/");
+      location.replace("https://www.instagram.com" + (pages.hasOwnProperty(to) ? pages[to] : "/"));
     } else {
       document.documentElement.className = standalone ? "standalone" : "setup";
     }

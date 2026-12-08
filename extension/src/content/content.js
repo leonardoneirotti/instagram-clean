@@ -113,6 +113,8 @@
     // the Home Screen launcher): check the URL rules and filters again at once.
     addEventListener("pageshow", run);
     document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && run());
+    // Safari toolbar shown/hidden, rotation: re-check the status-bar guard (polish.js).
+    addEventListener("resize", run);
     // Light/dark switch on the phone: re-sync the toolbar colour (polish.js).
     if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", run);
     log("loaded");

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Instagram Clean
 // @namespace    https://github.com/leonardoneirotti/instagram-clean
-// @version      0.5.0
+// @version      0.6.0
 // @description  Use Instagram Web without Reels. No data collection.
 // @homepageURL  https://github.com/leonardoneirotti/instagram-clean
 // @updateURL    https://raw.githubusercontent.com/leonardoneirotti/instagram-clean/main/dist/instagram-clean.meta.js
@@ -15,7 +15,7 @@
 
 // --- injected CSS (from styles/hide-reels.css, styles/app-polish.css) ---
 (function () {
-  const css = "/* Instagram Clean — CSS-level hiding (applies instantly, before JS runs).\n   Keep this list in sync with src/shared/selectors.js.\n   JS (filter.js) additionally hides the link's wrapper slot and suggested reels. */\n\n/* reelsNavLinks: Reels tab in the main navigation */\na[href=\"/reels/\"],\n/* profileReelsTab: Reels tab on profile pages (/<username>/reels/) */\na[href$=\"/reels/\"] {\n  display: none !important;\n}\n\n/* EXPLORE_REEL_TILES: only on the Explore page (attribute set by filter.js) */\nhtml[data-igclean-page=\"explore\"] a[href^=\"/p/\"]:has(svg[aria-label=\"Reel\"]),\nhtml[data-igclean-page=\"explore\"] a[href^=\"/p/\"]:has(video) {\n  display: none !important;\n}\n\n/* EXPLORE_TILE grid re-flow: container → rows → cells (marked by filter.js).\n   The rows dissolve and the remaining photos fill one 3-column grid, without gaps. */\nhtml[data-igclean-page=\"explore\"] [data-igclean-grid] {\n  display: grid !important;\n  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;\n  gap: 2px !important;\n  height: auto !important;\n}\nhtml[data-igclean-page=\"explore\"] [data-igclean-grid] > :not([data-igclean-row]) {\n  grid-column: 1 / -1;\n}\nhtml[data-igclean-page=\"explore\"] [data-igclean-row] {\n  display: contents !important;\n}\nhtml[data-igclean-page=\"explore\"] [data-igclean-cell] {\n  position: relative !important;\n  inset: auto !important;\n  transform: none !important;\n  width: auto !important;\n  height: auto !important;\n  grid-area: auto !important;\n  margin: 0 !important;\n  overflow: hidden;\n}\nhtml[data-igclean-page=\"explore\"] [data-igclean-cell] > a {\n  display: block;\n  width: 100%;\n  height: 100%;\n}\n\n/* FOR_YOU_UI: \"For you\" feed removed (owner decision 2026-12-08) */\nhtml[data-igclean-page=\"home\"] [role=\"tablist\"],\na[href=\"/?variant=home\"] svg {\n  display: none !important;\n}\n\n/* Instagram Clean — app polish (phones only): closer to the native app.\n   Keep in sync with POLISH in src/shared/selectors.js; markers are set by src/shared/polish.js.\n   Every rule is scoped to <html data-igclean-polish>, which is set only on touch screens.\n   TURN IT ALL OFF: set POLISH.enabled = false in selectors.js. */\n\n/* No grey flash when tapping, like a native app */\nhtml[data-igclean-polish] {\n  -webkit-tap-highlight-color: transparent;\n}\n\n/* \"Use the app\" bar above the tab bar */\nhtml[data-igclean-polish] [data-igclean-appbar] {\n  display: none !important;\n}\n\n/* Tab bar: no text selection or long-press menu on the icons, like a native tab bar */\nhtml[data-igclean-polish] [data-igclean-tabbar] {\n  -webkit-user-select: none;\n  user-select: none;\n  -webkit-touch-callout: none;\n}\n";
+  const css = "/* Instagram Clean — CSS-level hiding (applies instantly, before JS runs).\n   Keep this list in sync with src/shared/selectors.js.\n   JS (filter.js) additionally hides the link's wrapper slot and suggested reels. */\n\n/* reelsNavLinks: Reels tab in the main navigation */\na[href=\"/reels/\"],\n/* profileReelsTab: Reels tab on profile pages (/<username>/reels/) */\na[href$=\"/reels/\"] {\n  display: none !important;\n}\n\n/* EXPLORE_REEL_TILES: only on the Explore page (attribute set by filter.js) */\nhtml[data-igclean-page=\"explore\"] a[href^=\"/p/\"]:has(svg[aria-label=\"Reel\"]),\nhtml[data-igclean-page=\"explore\"] a[href^=\"/p/\"]:has(video) {\n  display: none !important;\n}\n\n/* EXPLORE_TILE grid re-flow: container → rows → cells (marked by filter.js).\n   The rows dissolve and the remaining photos fill one 3-column grid, without gaps. */\nhtml[data-igclean-page=\"explore\"] [data-igclean-grid] {\n  display: grid !important;\n  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;\n  gap: 2px !important;\n  height: auto !important;\n}\nhtml[data-igclean-page=\"explore\"] [data-igclean-grid] > :not([data-igclean-row]) {\n  grid-column: 1 / -1;\n}\nhtml[data-igclean-page=\"explore\"] [data-igclean-row] {\n  display: contents !important;\n}\nhtml[data-igclean-page=\"explore\"] [data-igclean-cell] {\n  position: relative !important;\n  inset: auto !important;\n  transform: none !important;\n  width: auto !important;\n  height: auto !important;\n  grid-area: auto !important;\n  margin: 0 !important;\n  overflow: hidden;\n}\nhtml[data-igclean-page=\"explore\"] [data-igclean-cell] > a {\n  display: block;\n  width: 100%;\n  height: 100%;\n}\n\n/* FOR_YOU_UI: \"For you\" feed removed (owner decision 2026-12-08) */\nhtml[data-igclean-page=\"home\"] [role=\"tablist\"],\na[href=\"/?variant=home\"] svg {\n  display: none !important;\n}\n\n/* Instagram Clean — app polish (phones only): closer to the native app.\n   Keep in sync with POLISH in src/shared/selectors.js; markers are set by src/shared/polish.js.\n   Every rule is scoped to <html data-igclean-polish>, which is set only on touch screens.\n   TURN IT ALL OFF: set POLISH.enabled = false in selectors.js. */\n\n/* No grey flash when tapping, like a native app */\nhtml[data-igclean-polish] {\n  -webkit-tap-highlight-color: transparent;\n}\n\n/* \"Use the app\" bar above the tab bar */\nhtml[data-igclean-polish] [data-igclean-appbar] {\n  display: none !important;\n}\n\n/* Tab bar: no text selection or long-press menu on the icons, like a native tab bar */\nhtml[data-igclean-polish] [data-igclean-tabbar] {\n  -webkit-user-select: none;\n  user-select: none;\n  -webkit-touch-callout: none;\n}\n\n/* Safari: never enlarge text on its own (e.g. after rotating), like an app */\nhtml[data-igclean-polish] {\n  -webkit-text-size-adjust: 100%;\n  text-size-adjust: 100%;\n}\n\n/* Tap feedback like the app: an icon dims while its button is pressed, then fades back */\nhtml[data-igclean-polish] svg[aria-label] {\n  transition: opacity 0.2s ease-out;\n}\nhtml[data-igclean-polish] :is(a, button, [role=\"button\"]):active svg[aria-label] {\n  opacity: 0.45;\n  transition: none;\n}\n\n/* Grid tiles (Explore, profiles): no Safari link preview on long-press */\nhtml[data-igclean-polish] main a[href^=\"/p/\"] {\n  -webkit-touch-callout: none;\n}\n\n/* Status-bar guard (polish.js): only when Safari reports a top inset (normally 0 in a tab).\n   Bars pinned at y=0 move below the status bar, page content follows, a backdrop in the\n   page colour fills the status-bar area. Messages screens are full-screen: padded instead. */\nhtml[data-igclean-polish][data-igclean-topinset] body {\n  padding-top: env(safe-area-inset-top) !important;\n}\nhtml[data-igclean-polish][data-igclean-topinset] [data-igclean-topbar] {\n  top: env(safe-area-inset-top) !important;\n}\nhtml[data-igclean-polish][data-igclean-topinset=\"fullscreen\"] [data-igclean-fullscreen] {\n  padding-top: env(safe-area-inset-top) !important;\n  box-sizing: border-box !important;\n}\nhtml[data-igclean-polish][data-igclean-topinset]::before {\n  content: \"\";\n  position: fixed;\n  z-index: 2147483647;\n  top: 0;\n  left: 0;\n  right: 0;\n  height: env(safe-area-inset-top);\n  background: var(--igclean-statusbar, transparent);\n  pointer-events: none;\n}\n";
   const add = () => {
     const style = document.createElement("style");
     style.id = "igclean-style";
@@ -115,6 +115,16 @@
     themeColorMeta: 'meta[name="theme-color"]',
     // The bottom tab bar = the position:fixed bar holding this link.
     tabBarLink: 'a[href="/explore/"]',
+    // Status-bar guard (owner request 2026-12-08: nothing cut off with Hide Toolbar / Single Tab).
+    // Safari tabs report env(safe-area-inset-top) = 0 in portrait, and then nothing happens. If a
+    // mode ever reports a top inset, the bars Instagram pins at y=0 (height up to topBarMaxHeight)
+    // move below the status bar. Measured with a simulated 47 px inset: Stories already handle it;
+    // the full-screen Messages screens (inbox, chat) don't, so their container is padded too.
+    topBarMaxHeight: 130,
+    insetFullscreenPath: /^\/direct\//,
+    // The Stories viewer handles the inset itself (measured): the guard stays off there, or it
+    // would push the reply bar off the screen.
+    insetSkipPath: /^\/stories\//,
   };
 
   // URL rules, checked in order. `to` gets the RegExp match and returns the new path.
@@ -286,6 +296,9 @@
   const ATTR = "data-igclean-polish";
   const APPBAR = "data-igclean-appbar";
   const TABBAR = "data-igclean-tabbar";
+  const TOPINSET = "data-igclean-topinset";
+  const TOPBAR = "data-igclean-topbar";
+  const FULLSCREEN = "data-igclean-fullscreen";
 
   function polishEnabled() {
     const P = ns.POLISH;
@@ -343,9 +356,47 @@
       document.head.appendChild(m);
       return syncThemeColor();
     }
+    // Same colour for the status-bar backdrop of the status-bar guard (app-polish.css).
+    document.documentElement.style.setProperty("--igclean-statusbar", bg);
     for (const m of metas) {
       if (m.hasAttribute("media")) m.removeAttribute("media");
       if (m.content !== bg) m.content = bg;
+    }
+  }
+
+  // Status-bar guard: reads the real top inset. At 0 (the normal Safari case) it does nothing.
+  let probe = null;
+  let lastScan = 0;
+  function topInset() {
+    if (!document.body) return 0;
+    if (!probe) {
+      probe = document.createElement("div");
+      probe.setAttribute("aria-hidden", "true");
+      probe.style.cssText =
+        "position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top)";
+    }
+    if (!probe.isConnected) document.body.appendChild(probe);
+    return parseFloat(getComputedStyle(probe).paddingTop) || 0;
+  }
+
+  function guardStatusBar() {
+    const html = document.documentElement;
+    if (ns.POLISH.insetSkipPath.test(location.pathname) || !topInset()) {
+      html.removeAttribute(TOPINSET);
+      return;
+    }
+    const P = ns.POLISH;
+    html.setAttribute(TOPINSET, P.insetFullscreenPath.test(location.pathname) ? "fullscreen" : "");
+    const now = Date.now();
+    if (now - lastScan < 500) return; // DOM changes come in bursts: scan at most twice a second
+    lastScan = now;
+    for (const e of document.body.querySelectorAll("*")) {
+      const pos = getComputedStyle(e).position;
+      if (pos !== "fixed" && pos !== "sticky") continue;
+      const b = e.getBoundingClientRect();
+      if (Math.round(b.top) !== 0 || b.height === 0 || b.width < innerWidth - 2) continue;
+      if (b.height <= P.topBarMaxHeight) e.setAttribute(TOPBAR, "");
+      else if (b.height >= innerHeight - 2) e.setAttribute(FULLSCREEN, "");
     }
   }
 
@@ -355,6 +406,7 @@
     if (!html) return { appBars: 0 };
     if (!polishEnabled()) {
       html.removeAttribute(ATTR);
+      html.removeAttribute(TOPINSET);
       return { appBars: 0 };
     }
     if (!html.hasAttribute(ATTR)) html.setAttribute(ATTR, "");
@@ -362,6 +414,7 @@
     const appBars = markAppBars();
     markTabBar();
     syncThemeColor();
+    guardStatusBar();
     return { appBars };
   }
 
@@ -370,6 +423,9 @@
   function startPolishEarly() {
     if (!polishEnabled() || !document.documentElement) return;
     document.documentElement.setAttribute(ATTR, "");
+    // iOS Safari applies :active (the pressed look in app-polish.css) only when the page
+    // listens for touches. Passive and empty: it never blocks scrolling.
+    document.addEventListener("touchstart", () => {}, { passive: true });
     const obs = new MutationObserver(() => removeSmartBanner(document));
     obs.observe(document.documentElement, { childList: true, subtree: true });
     removeSmartBanner(document);
@@ -496,6 +552,8 @@
     // the Home Screen launcher): check the URL rules and filters again at once.
     addEventListener("pageshow", run);
     document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && run());
+    // Safari toolbar shown/hidden, rotation: re-check the status-bar guard (polish.js).
+    addEventListener("resize", run);
     // Light/dark switch on the phone: re-sync the toolbar colour (polish.js).
     if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", run);
     log("loaded");

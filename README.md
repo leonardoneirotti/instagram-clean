@@ -10,7 +10,7 @@ surfaces on instagram.com while keeping posts, Stories, DMs, profiles, likes and
 - **Privacy:** no data collection, no accounts, no network requests. It never sees your password.
 - **Home Screen icon:** a small launcher page that opens Instagram in Safari, where the filter runs (see below)
 
-> **Status: v0.5.0.** Tested in Chromium (desktop and iPhone layout, English and Italian) and on a
+> **Status: v0.6.0.** Tested in Chromium (desktop and iPhone layout, English and Italian) and on a
 > real iPhone (iOS 18.7.8, Safari + Userscripts). Details: [`tests/TEST_LOG.md`](tests/TEST_LOG.md).
 
 ## What it does
@@ -25,15 +25,24 @@ surfaces on instagram.com while keeping posts, Stories, DMs, profiles, likes and
 | The Reels tab on profiles | The "Favorites" feed (accounts you picked) |
 | Suggested reels from accounts you don't follow | |
 
-### iPhone: closer to the native app (v0.4.0)
+### iPhone: closer to the native app (v0.4.0, v0.6.0)
 
 On a phone (touch screen only; the desktop never changes) it also:
 - removes the **"Use the app"** bar and Instagram's tag that makes Safari show an "Open in the App Store" banner;
 - colours Safari's toolbar area like the page, in **light and dark mode** (Instagram already follows the phone's mode);
-- removes the grey flash when tapping, and the long-press menu on the tab bar icons.
+- removes the grey flash when tapping, and the long-press menu on the tab bar icons;
+- dims an icon while you press it, like the app (v0.6.0);
+- no Safari link preview when you long-press a photo in a grid (v0.6.0);
+- keeps Safari from enlarging text on its own (v0.6.0);
+- **status-bar guard** (v0.6.0): if Safari ever reports a status-bar area at the top (it normally
+  doesn't in a tab), the header and Messages screens move below it so nothing is cut off. With the
+  normal value 0 it does nothing.
 
-Posts were already edge to edge and the tab bar already fixed and safe-area aware, so they are
-left as Instagram draws them. **To turn this off:** set `enabled: false` in `POLISH` in
+Compared screen by screen in iPhone emulation (home, Stories, Explore, profile, post, comments,
+inbox, one chat, Activity): Instagram's mobile site already matches the app's layout. It has edge-to-edge
+posts, a 44 px header, a 50 px tab bar above the home indicator, 24 px icons, the iPhone system font,
+rounded chat bubbles and a pill-shaped message bar, Stories gestures, and no footers or "Meta" links
+when logged in. So these are left as Instagram draws them. **To turn this off:** set `enabled: false` in `POLISH` in
 `extension/src/shared/selectors.js`, then rebuild (rules in `extension/styles/app-polish.css`).
 
 ## Install on Windows (Chrome or Edge)
@@ -88,6 +97,15 @@ tiny page with no web-app settings, so its icon opens **Safari** and goes straig
 6. Optional, more app-like: on Instagram tap **AA** → **Hide Toolbar** (tap the bottom edge to bring
    it back).
 
+**Safari layout:** both work. With **Settings → Apps → Safari → Single Tab** (address bar at the
+top) the page reaches the bottom of the screen and Instagram's tab bar grows by the home-indicator
+area (tested with the iPhone safe area simulated: 50 + 34 px). With **AA → Hide Toolbar** the same
+applies; the status-bar guard covers the top.
+
+**Open Messages or Activity directly:** add `?to=inbox` or `?to=activity` to the launcher address,
+e.g. `https://leonardoneirotti.github.io/instagram-clean/go/?to=inbox` (useful for a second icon or
+for the notifications shortcut below). Other values are ignored.
+
 **Alternative: a Shortcuts icon.** Shortcuts → **+** → *Open URLs* →
 `https://leonardoneirotti.github.io/instagram-clean/go/` → rename → **Add to Home Screen** (you can
 use the icon saved from the setup page). It works the same but shows a small "running" banner.
@@ -98,6 +116,35 @@ use the icon saved from the setup page). It works the same but shows a small "ru
 | Feels like an app | Good: one tap, nice icon; Safari's bar shows unless hidden | Same, plus a "running" banner | Best (full screen), but with Reels |
 | Downsides | Each tap may open a new Safari tab (Settings → Apps → Safari → Close Tabs → After One Day keeps them tidy). The page is served by GitHub Pages (no analytics) | More setup steps | — |
 
+**New tab on every tap?** A web page can't choose or close Safari tabs: iOS decides where a Home
+Screen icon opens, and the launcher then replaces itself with Instagram in that tab. If tabs pile
+up, set **Close Tabs → After One Day**; with the Single Tab layout you rarely see them anyway.
+
+## iPhone: notifications
+
+The filter only runs in a Safari tab, and Safari tabs can't receive notifications on iOS (web push
+works only in Home Screen web apps, where the filter doesn't run). Options, best first:
+
+| # | Option | Pros | Cons |
+|---|---|---|---|
+| 1 | **Keep the Instagram app only for notifications**, plus a Shortcuts automation that sends you to Safari whenever the app opens | Real, instant notifications (messages, likes, comments) with badges; tapping one lands you in the filtered Instagram in Safari | The app stays installed (Reels are one step away if you turn the automation off) and runs in the background like any app. A tap opens Messages/Activity, not the exact chat. The app flashes for a moment. Not tested on a real iPhone |
+| 2 | **No notifications**: open the launcher now and then; the red badge on Messages shows unread chats | Nothing extra installed | Nothing arrives by itself |
+| 3 | **Email**: Settings → Notifications → Email notifications → *Reminders* | No app | Only occasional reminders of unseen activity, not every message or like. There is no SMS option for activity on the account checked |
+| 4 | Instagram's own Home Screen web app, for web push only | No native app | Unverified that Instagram offers push there on iOS; tapping a notification opens the web app **with Reels** |
+
+**Set up option 1** (iOS 18, Shortcuts app):
+1. Install Instagram from the App Store, log in, allow notifications. In the app: Settings →
+   Notifications, keep what you want (e.g. Messages) and turn off the rest.
+2. Shortcuts → **Automation** → **+** → **App** → choose **Instagram**, tick **Is Opened** → **Run
+   Immediately** → **Next**.
+3. **New Blank Automation** → **Add Action** → **Open URLs** → type
+   `https://leonardoneirotti.github.io/instagram-clean/go/?to=inbox` → **Done**.
+4. In the automation's settings turn **Notify When Run** off, if shown.
+5. Test: open the Instagram app → Safari should take over on Messages. To use the real app again,
+   turn the automation off.
+A notification can't be made to open Safari directly: iOS always opens the app that sent it. The
+automation is the only way round that.
+
 ## Known limitations
 
 - **Only Instagram in a browser.** The Instagram app is not changed. On the iPhone use
@@ -105,10 +152,12 @@ use the icon saved from the setup page). It works the same but shows a small "ru
 - **No full-screen web app.** Instagram's own Home Screen icon opens outside Safari, where
   extensions never run: Reels come back (confirmed on iOS 18.7.8). Use the launcher icon above; it
   shows Safari's address bar (hide it with AA → Hide Toolbar).
-- **Not like the app:** Safari's toolbar (only you can hide it), push notifications, and a message
-  bar above the keyboard in chats (untested: chats were not opened during testing). Stories
-  gestures (tap, swipe left/right/down) and the full-height inbox are Instagram's own and already
-  work like the app.
+- **Can't be like the app from a web page:** Safari's toolbar (only you can hide it), page-to-page
+  slide animations (Instagram's site switches screens instantly), the full-screen camera for posting
+  (the web shows a small Post/Story menu), notifications in Safari (see *iPhone: notifications*).
+- **Chat keyboard:** one chat was opened read-only. The layout matches the app: message bar at the
+  bottom, no tab bar. Its behaviour with the iPhone keyboard can only be checked on a real iPhone,
+  because Chromium has no iOS keyboard. It's left to Instagram.
 - **Suggested photos and ads stay** in the rare case they appear. Only suggested *reels* are hidden.
   The Following feed showed no suggestions or ads in testing.
 - **Reels from people you follow stay on purpose.** On a profile, the Reels tab is hidden, but
@@ -167,7 +216,7 @@ commit when `dist/` is out of date: run `npm run build` and `git add dist/`.
 | `extension/` | Desktop extension source (shared code in `extension/src/shared/`) |
 | `userscript/` + `scripts/` | iPhone userscript header, build and dist check |
 | `dist/` | Built userscript (`.user.js`) and its update header (`.meta.js`) |
-| `launcher/` | Home Screen launcher pages, published to GitHub Pages by `.github/workflows/pages.yml` (icons: `node tools/launcher-icons.js`) |
+| `launcher/` | Home Screen launcher pages (`go/?to=inbox`, `go/?to=activity` open those screens), published to GitHub Pages by `.github/workflows/pages.yml` (icons: `node tools/launcher-icons.js`) |
 | `tests/` | Manual test log and unit tests |
 | `tools/` | Research helpers (DevTools probe, Playwright research browser) |
 
