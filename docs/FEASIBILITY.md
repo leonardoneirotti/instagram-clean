@@ -127,7 +127,7 @@ no profile Reels tab, Explore photos only), nothing odd. Rows not covered by the
 | Post a photo | **to verify** | Emulation: "Create" (+) at top |
 | Likes & comments | **to verify** | |
 | Notifications | **to verify** | Emulation: heart icon → `/notifications/` |
-| "Open in app" banners/nags | **to verify** | Emulation: "Use the app" banner (closable) + one-time pop-ups |
+| "Open in app" banners/nags | v0.4.0: "Use the app" bar hidden (✅ emulation), `apple-itunes-app` tag removed (real iPhone **to verify**) | One-time pop-ups seen in Phase 0 not reproducible on the research profile: not handled |
 
 ## 5. Userscripts app (iPhone route: decided, no Mac)
 | Question | Status |
@@ -139,7 +139,7 @@ no profile Reels tab, Explore photos only), nothing odd. Rows not covered by the
 | Updates via `@updateURL` → `dist/instagram-clean.meta.js` | ✅ owner 2026-12-08: v0.3.0 → v0.3.1 arrived (app shows 0.3.1) (Userscripts docs: periodic check, shown in the popup; the docs warn the update process is incomplete, their issue #248) |
 | Script listed and enabled for instagram.com in Safari | ✅ owner 2026-12-08 (5-point check passed) |
 | Runs at document-start (Reels tab hidden with no flash) | **to verify** |
-| Still runs when Instagram is opened from a Home Screen icon | not tested: the owner doesn't use one (risk: Home Screen web apps may not run Safari extensions; noted in README limitations) |
+| Still runs when Instagram is opened from a Home Screen icon | **Probably not** (research 2026-12-08, not tested; the owner doesn't use one). Instagram's manifest says `"display": "standalone"`, so on iOS 18 the icon opens as a web app outside Safari. Apple engineer, Developer Forums thread 715634 (Sep 2022): "It's expected that extensions do not work in standalone web apps at this time." WebKit bug 238151 (extensions & content blockers in standalone apps) is RESOLVED MOVED to Safari, not fixed in WebKit. iOS 26 (WebKit Safari 26 post) opens every Home Screen site as a web app by default but adds an **Open as Web App** switch; off = opens in Safari, where the script runs. No source found saying extensions now run in web apps |
 
 ## 6. Daily-use check
 - Is Safari (or a Home Screen shortcut) good enough to replace the official app? **to verify**

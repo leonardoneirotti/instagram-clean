@@ -15,7 +15,9 @@ Columns:
 
 Automated URL-rule tests: `npm test` (tests/redirect.test.js), 4/4 pass on 2026-12-08.
 
-Latest run: **2026-12-08, v0.3.0 (Phase 3 on the PC)**. Read-only: nothing was liked, commented,
+Latest run: **2026-12-08, v0.4.0 (app polish, rows 21–27)**, iPhone emulation = Playwright "iPhone 14"
+(390×664), light and dark, English and Italian; before/after screenshots in `.research/screenshots/`
+(`polish-before-*`, `polish-after-*`, not committed). Rows 1–20: v0.3.0 (Phase 3 on the PC). Read-only: nothing was liked, commented,
 posted or sent. One Story was viewed per layout (no reply); the DM inbox list was loaded, no
 thread was opened.
 
@@ -41,6 +43,13 @@ thread was opened.
 | 18 | Audio page `/reels/audio/<id>/` | Redirected to home | ✅ | — | — | — | v0.2.0 |
 | 19 | Italian UI | Same results | ✅ | — | ✅ | — | Rows 1–6, 9, 10, 17 re-run in Italian |
 | 20 | Favorites feed `/?variant=favorites` | Kept (followed accounts only) | — | — | — | — | Not redirected (unit test); not opened in the browser |
+| 21 | "Use the app" bar (app polish) | Hidden on every page | n/a | — | ✅ | — | v0.4.0. Explore, profile, post: bar gone; en "Use the app", it "Usa l'app" |
+| 22 | Safari "Open in App Store" banner | Instagram's `apple-itunes-app` tag removed | n/a | — | ⚠️ | — | Tag removed at page start (✅). Chromium never shows this banner, so the effect needs a real iPhone |
+| 23 | Mobile layout | Edge to edge, compact header | n/a | — | ✅ | — | Already native-like before the polish (posts 390/390 px, no padding; header 44 px): not restyled |
+| 24 | Tab bar | Fixed, native height, safe area, 4 icons evenly spaced | n/a | — | ✅ | — | 50 px + 34 px simulated safe area (Chromium safe-area override), icon centres 64/151/239/327 px. Instagram already does this; polish adds no long-press menu/selection on it |
+| 25 | Light / dark mode | Follows the phone; Safari toolbar colour = page | n/a | — | ✅ | — | Instagram already follows the phone (account appearance not changed). Polish syncs `theme-color` to the page background: 255,255,255 / 12,16,20, re-synced on a live switch |
+| 26 | Posting, Stories, DMs, likes, comments with polish ON | Unchanged | n/a | — | ✅ | — | Read-only: Like/Share buttons reachable (not covered), comments page opens with the box above the tab bar, Create opens "Post / Story", a Story plays with reply box reachable, inbox list 18 rows. Nothing pressed, typed or sent |
+| 27 | Desktop with v0.4.0 | Polish never applies | ✅ | — | n/a | n/a | Not a touch screen → no `data-igclean-polish`, theme-color tags untouched; Reels filtering, Following home, Explore unchanged; 0 errors |
 
 ## Known false positives / missed Reels / issues
 - Fixed in v0.3.0: Explore empty cells (grid re-flow); mobile "Following" title tap reloaded the

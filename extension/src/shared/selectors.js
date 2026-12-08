@@ -63,6 +63,29 @@
   const TEXT = {
     followButton: ["Follow", "Segui"], // en, it
     suggestedLabel: ["Suggested for you", "Suggeriti per te"], // en, it
+    useApp: ["Use the app", "Usa l'app", "Usa l’app"], // en, it (the "Use the app" bar)
+  };
+
+  // App polish: make instagram.com on a phone feel closer to the native app (owner request
+  // 2026-12-08). Code: polish.js; CSS twin: styles/app-polish.css (every rule is scoped to
+  // <html data-igclean-polish>). TURN IT ALL OFF: set enabled to false.
+  // Measured 2026-12-08 (iPhone 14 emulation): posts are already edge to edge, header 44 px,
+  // tab bar 50 px + env(safe-area-inset-bottom), dark mode follows the phone. Not restyled.
+  const POLISH = {
+    enabled: true,
+    // Touch screens only (phones, tablets): desktop never changes.
+    media: "(hover: none) and (pointer: coarse)",
+    // "Use the app" bar above the tab bar: a short position:fixed bar without links, holding an
+    // icon-only close button and a text-only <button> whose text is in TEXT.useApp.
+    appBarButton: "button",
+    appBarClose: '[role="button"] svg, button svg',
+    appBarMaxHeight: 80,
+    // Safari shows its own "Open in the App Store" banner because of this tag.
+    smartBannerMeta: 'meta[name="apple-itunes-app"]',
+    // Safari colours its toolbar area from this tag: kept equal to the page background.
+    themeColorMeta: 'meta[name="theme-color"]',
+    // The bottom tab bar = the position:fixed bar holding this link.
+    tabBarLink: 'a[href="/explore/"]',
   };
 
   // URL rules, checked in order. `to` gets the RegExp match and returns the new path.
@@ -82,5 +105,5 @@
   const HOME = { path: "/", param: "variant", defaultValue: "following", allowed: ["following", "favorites"] };
 
   global.IGClean = global.IGClean || {};
-  Object.assign(global.IGClean, { SELECTORS, EXPLORE_REEL_TILES, EXPLORE_TILE, FOR_YOU_UI, PAGES, FEED, TEXT, REDIRECTS, HOME });
+  Object.assign(global.IGClean, { SELECTORS, EXPLORE_REEL_TILES, EXPLORE_TILE, FOR_YOU_UI, PAGES, FEED, TEXT, POLISH, REDIRECTS, HOME });
 })(typeof window !== "undefined" ? window : globalThis);

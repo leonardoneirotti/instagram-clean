@@ -15,6 +15,8 @@
 //                   Userscripts app on iPhone). Run `npm run build` first.
 //     --mobile      emulate an iPhone (Safari user agent, viewport, touch)
 //     --locale=xx   browser language, e.g. --locale=it-IT (not the account's language)
+//     --device="iPhone 14"  Playwright device name for --mobile (default iPhone 15 Pro)
+//     --dark        emulate the phone/OS dark mode (prefers-color-scheme: dark)
 //
 //   curl -s http://127.0.0.1:4777/status
 //   curl -s --data-binary @snippet.js http://127.0.0.1:4777/run
@@ -38,7 +40,8 @@ const OUT = path.join(root, ".research");
 const SHOTS = path.join(OUT, "screenshots");
 fs.mkdirSync(SHOTS, { recursive: true });
 
-const IPHONE = "iPhone 15 Pro";
+const device = args.find((a) => a.startsWith("--device="));
+const IPHONE = device ? device.split("=")[1] : "iPhone 15 Pro";
 
 async function main() {
   const ext = path.join(root, "extension");
@@ -57,6 +60,7 @@ async function main() {
   // It does not change the Instagram account's language setting.
   const locale = args.find((a) => a.startsWith("--locale="));
   if (locale) options.locale = locale.split("=")[1];
+  options.colorScheme = flag("dark") ? "dark" : "light";
 
   const context = await chromium.launchPersistentContext(PROFILE, options);
 

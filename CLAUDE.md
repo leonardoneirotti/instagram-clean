@@ -8,8 +8,7 @@ Work through the phases **sequentially**. Do not start a later phase while criti
 requirements of the current one are still unvalidated.
 
 ## Current status
-- Phase: **6 — GitHub documentation, done (v0.3.1)**. Phases 0–6 complete; next is Phase 7
-  (maintenance: fix selectors when Instagram changes). Real iPhone: 5-point check ✅ (iOS 18.7.8),
+- Phase: **7 — Maintenance (v0.4.0: iPhone app polish)**. Phases 0–6 complete. Real iPhone: 5-point check ✅ (iOS 18.7.8),
   update v0.3.0 → v0.3.1 arrived ✅; Home Screen icon not used by the owner.
 - Update this section at the end of every session.
 
@@ -68,7 +67,19 @@ requirements of the current one are still unvalidated.
 - Phase 6: README rewritten for the owner: what it hides/keeps, Windows install (ZIP or git),
   desktop + iPhone update steps, known limitations, troubleshooting, release steps.
 
+### Session 4 (2026-12-08) — app polish, v0.4.0
+- Owner request: iPhone Safari closer to the native app. Measured first (iPhone 14 emulation):
+  posts already edge to edge, header 44 px, tab bar 50 px + safe area, dark mode follows the phone.
+  Polish = hide "Use the app" bar (text + shape), remove `apple-itunes-app` meta, sync `theme-color`
+  to the page background, no tap flash / long-press on the tab bar. Touch screens only.
+  `POLISH` in selectors.js (switch `enabled`), `src/shared/polish.js`, `styles/app-polish.css`.
+- Research browser: `--device="iPhone 14"`, `--dark`; Chromium CDP
+  `Emulation.setSafeAreaInsetsOverride` simulates the iPhone safe area.
+- Home Screen web apps: Instagram's manifest is `display: standalone`; Apple (2022): extensions
+  don't run in standalone web apps; iOS 26 adds an "Open as Web App" switch. See FEASIBILITY §5.
+
 ### Next (Phase 7 — maintenance)
+0. Owner: check on the real iPhone that v0.4.0 arrived and the App Store banner / "Use the app" bar are gone.
 1. When the owner reports a broken surface: reproduce with the research browser, fix
    `selectors.js` + CSS twin, bump the version, rebuild, update TEST_LOG, push.
 2. Not tested yet: Favorites feed, Edge, likes/comments (read-only rule).
@@ -94,8 +105,9 @@ requirements of the current one are still unvalidated.
   Home is always the Following feed: "For you" is removed (owner, 2026-12-08).
 - No backend, no database, no analytics, no network requests from the extension.
 - Never store or read Instagram credentials. Never bypass authentication or security.
-- All Instagram selectors live in `extension/src/shared/selectors.js` (and its CSS twin
-  `extension/styles/hide-reels.css`). Nowhere else. They must cover both desktop web
+- All Instagram selectors live in `extension/src/shared/selectors.js` (and its CSS twins
+  `extension/styles/hide-reels.css` and `extension/styles/app-polish.css`). Nowhere else.
+  App polish is phone-only (touch media query) and must never change the desktop. They must cover both desktop web
   and mobile web layouts.
 - One codebase: the userscript is generated from the extension files by
   `npm run build`. Never edit `dist/` by hand. `dist/` is committed (the iPhone installs from

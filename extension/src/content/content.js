@@ -79,6 +79,8 @@
       checkUrl();
       const r = IG.applyFilters(document);
       if (r.suggestedReels) log("Hidden suggested reels:", r.suggestedReels);
+      const pr = IG.applyPolish ? IG.applyPolish() : { appBars: 0 };
+      if (pr.appBars) log("Hidden \"Use the app\" bar:", pr.appBars);
     });
   }
 
@@ -89,10 +91,13 @@
       subtree: true,
     });
     addEventListener("popstate", run);
+    // Light/dark switch on the phone: re-sync the toolbar colour (polish.js).
+    if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", run);
     log("loaded");
   }
 
   IG.markPage();
+  if (IG.startPolishEarly) IG.startPolishEarly();
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", start, { once: true });
   } else {

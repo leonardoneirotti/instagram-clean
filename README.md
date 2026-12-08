@@ -9,7 +9,7 @@ surfaces on instagram.com while keeping posts, Stories, DMs, profiles, likes and
 - **iPhone:** the same code as a userscript, run in Safari by the free Userscripts app (no Mac needed)
 - **Privacy:** no data collection, no accounts, no network requests. It never sees your password.
 
-> **Status: v0.3.1.** Tested in Chromium (desktop and iPhone layout, English and Italian) and on a
+> **Status: v0.4.0.** Tested in Chromium (desktop and iPhone layout, English and Italian) and on a
 > real iPhone (iOS 18.7.8, Safari + Userscripts). Details: [`tests/TEST_LOG.md`](tests/TEST_LOG.md).
 
 ## What it does
@@ -23,6 +23,17 @@ surfaces on instagram.com while keeping posts, Stories, DMs, profiles, likes and
 | Reels in Explore (the remaining photos close up, no holes) | Explore photos and carousels |
 | The Reels tab on profiles | The "Favorites" feed (accounts you picked) |
 | Suggested reels from accounts you don't follow | |
+
+### iPhone: closer to the native app (v0.4.0)
+
+On a phone (touch screen only; the desktop never changes) it also:
+- removes the **"Use the app"** bar and Instagram's tag that makes Safari show an "Open in the App Store" banner;
+- colours Safari's toolbar area like the page, in **light and dark mode** (Instagram already follows the phone's mode);
+- removes the grey flash when tapping, and the long-press menu on the tab bar icons.
+
+Posts were already edge to edge and the tab bar already fixed and safe-area aware, so they are
+left as Instagram draws them. **To turn this off:** set `enabled: false` in `POLISH` in
+`extension/src/shared/selectors.js`, then rebuild (rules in `extension/styles/app-polish.css`).
 
 ## Install on Windows (Chrome or Edge)
 
@@ -64,8 +75,10 @@ the install link again (steps 3–4).
 
 - **Only Instagram in a browser.** The Instagram app is not changed. On the iPhone use
   instagram.com in Safari.
-- **Home Screen icon not tested.** Opening Instagram from a Safari icon on the Home Screen may not
-  run Safari extensions. Use Safari itself if Reels come back there.
+- **No Home Screen icon.** Instagram declares itself a web app, so an "Add to Home Screen" icon opens
+  it outside Safari, where Safari extensions (and so Userscripts) don't run: Reels come back there.
+  Use Safari itself (a Safari bookmark or Favorite is fine). On iOS 26 you can switch **Open as Web
+  App** off when adding the icon, so it opens in Safari. Not tested on a real iPhone.
 - **Suggested photos and ads stay** in the rare case they appear. Only suggested *reels* are hidden.
   The Following feed showed no suggestions or ads in testing.
 - **Reels from people you follow stay on purpose.** On a profile, the Reels tab is hidden, but
@@ -87,6 +100,7 @@ the install link again (steps 3–4).
 | iPhone: Reels are back / nothing is hidden | **AA → Userscripts**: the extension must be allowed and *Instagram Clean* switched on. Then reload the page. In the Userscripts app, check the script is enabled. |
 | iPhone: the update doesn't arrive | Check `@version` in the Userscripts app and compare with [`dist/instagram-clean.meta.js`](dist/instagram-clean.meta.js). If it's older, open the install link again. |
 | Desktop: nothing is hidden | On `chrome://extensions`, check *Instagram Clean* is **on**, click ⟳ reload, then refresh Instagram. If the card shows an **Errors** button, open it and copy the message. |
+| iPhone: the "Use the app" bar or an App Store banner is back | Instagram may have changed the bar. Tell us the exact text and page in an issue. Safari's own banner can be closed with its ✕. |
 | Desktop: the extension disappeared | The project folder was moved or deleted. **Load unpacked** again from its new place. |
 | A Reels surface came back, or a normal post is hidden | Instagram probably changed its website. Switch the extension/script off and reload to confirm, then [open an issue](https://github.com/leonardoneirotti/instagram-clean/issues) saying which page and device. Don't include usernames or screenshots of other people's posts. |
 | Instagram shows a blank page or keeps reloading | Switch the extension/script off and reload. If it works without it, open an issue. |

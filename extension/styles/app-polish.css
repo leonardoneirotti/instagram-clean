@@ -1,0 +1,21 @@
+/* Instagram Clean — app polish (phones only): closer to the native app.
+   Keep in sync with POLISH in src/shared/selectors.js; markers are set by src/shared/polish.js.
+   Every rule is scoped to <html data-igclean-polish>, which is set only on touch screens.
+   TURN IT ALL OFF: set POLISH.enabled = false in selectors.js. */
+
+/* No grey flash when tapping, like a native app */
+html[data-igclean-polish] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* "Use the app" bar above the tab bar */
+html[data-igclean-polish] [data-igclean-appbar] {
+  display: none !important;
+}
+
+/* Tab bar: no text selection or long-press menu on the icons, like a native tab bar */
+html[data-igclean-polish] [data-igclean-tabbar] {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}

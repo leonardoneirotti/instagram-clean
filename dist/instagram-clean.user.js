@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Instagram Clean
 // @namespace    https://github.com/leonardoneirotti/instagram-clean
-// @version      0.3.1
+// @version      0.4.0
 // @description  Use Instagram Web without Reels. No data collection.
 // @homepageURL  https://github.com/leonardoneirotti/instagram-clean
 // @updateURL    https://raw.githubusercontent.com/leonardoneirotti/instagram-clean/main/dist/instagram-clean.meta.js
@@ -13,9 +13,9 @@
 // ==/UserScript==
 
 
-// --- injected CSS (from styles/hide-reels.css) ---
+// --- injected CSS (from styles/hide-reels.css, styles/app-polish.css) ---
 (function () {
-  const css = "/* Instagram Clean — CSS-level hiding (applies instantly, before JS runs).\n   Keep this list in sync with src/shared/selectors.js.\n   JS (filter.js) additionally hides the link's wrapper slot and suggested reels. */\n\n/* reelsNavLinks: Reels tab in the main navigation */\na[href=\"/reels/\"],\n/* profileReelsTab: Reels tab on profile pages (/<username>/reels/) */\na[href$=\"/reels/\"] {\n  display: none !important;\n}\n\n/* EXPLORE_REEL_TILES: only on the Explore page (attribute set by filter.js) */\nhtml[data-igclean-page=\"explore\"] a[href^=\"/p/\"]:has(svg[aria-label=\"Reel\"]),\nhtml[data-igclean-page=\"explore\"] a[href^=\"/p/\"]:has(video) {\n  display: none !important;\n}\n\n/* EXPLORE_TILE grid re-flow: container → rows → cells (marked by filter.js).\n   The rows dissolve and the remaining photos fill one 3-column grid, without gaps. */\nhtml[data-igclean-page=\"explore\"] [data-igclean-grid] {\n  display: grid !important;\n  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;\n  gap: 2px !important;\n  height: auto !important;\n}\nhtml[data-igclean-page=\"explore\"] [data-igclean-grid] > :not([data-igclean-row]) {\n  grid-column: 1 / -1;\n}\nhtml[data-igclean-page=\"explore\"] [data-igclean-row] {\n  display: contents !important;\n}\nhtml[data-igclean-page=\"explore\"] [data-igclean-cell] {\n  position: relative !important;\n  inset: auto !important;\n  transform: none !important;\n  width: auto !important;\n  height: auto !important;\n  grid-area: auto !important;\n  margin: 0 !important;\n  overflow: hidden;\n}\nhtml[data-igclean-page=\"explore\"] [data-igclean-cell] > a {\n  display: block;\n  width: 100%;\n  height: 100%;\n}\n\n/* FOR_YOU_UI: \"For you\" feed removed (owner decision 2026-12-08) */\nhtml[data-igclean-page=\"home\"] [role=\"tablist\"],\na[href=\"/?variant=home\"] svg {\n  display: none !important;\n}\n";
+  const css = "/* Instagram Clean — CSS-level hiding (applies instantly, before JS runs).\n   Keep this list in sync with src/shared/selectors.js.\n   JS (filter.js) additionally hides the link's wrapper slot and suggested reels. */\n\n/* reelsNavLinks: Reels tab in the main navigation */\na[href=\"/reels/\"],\n/* profileReelsTab: Reels tab on profile pages (/<username>/reels/) */\na[href$=\"/reels/\"] {\n  display: none !important;\n}\n\n/* EXPLORE_REEL_TILES: only on the Explore page (attribute set by filter.js) */\nhtml[data-igclean-page=\"explore\"] a[href^=\"/p/\"]:has(svg[aria-label=\"Reel\"]),\nhtml[data-igclean-page=\"explore\"] a[href^=\"/p/\"]:has(video) {\n  display: none !important;\n}\n\n/* EXPLORE_TILE grid re-flow: container → rows → cells (marked by filter.js).\n   The rows dissolve and the remaining photos fill one 3-column grid, without gaps. */\nhtml[data-igclean-page=\"explore\"] [data-igclean-grid] {\n  display: grid !important;\n  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;\n  gap: 2px !important;\n  height: auto !important;\n}\nhtml[data-igclean-page=\"explore\"] [data-igclean-grid] > :not([data-igclean-row]) {\n  grid-column: 1 / -1;\n}\nhtml[data-igclean-page=\"explore\"] [data-igclean-row] {\n  display: contents !important;\n}\nhtml[data-igclean-page=\"explore\"] [data-igclean-cell] {\n  position: relative !important;\n  inset: auto !important;\n  transform: none !important;\n  width: auto !important;\n  height: auto !important;\n  grid-area: auto !important;\n  margin: 0 !important;\n  overflow: hidden;\n}\nhtml[data-igclean-page=\"explore\"] [data-igclean-cell] > a {\n  display: block;\n  width: 100%;\n  height: 100%;\n}\n\n/* FOR_YOU_UI: \"For you\" feed removed (owner decision 2026-12-08) */\nhtml[data-igclean-page=\"home\"] [role=\"tablist\"],\na[href=\"/?variant=home\"] svg {\n  display: none !important;\n}\n\n/* Instagram Clean — app polish (phones only): closer to the native app.\n   Keep in sync with POLISH in src/shared/selectors.js; markers are set by src/shared/polish.js.\n   Every rule is scoped to <html data-igclean-polish>, which is set only on touch screens.\n   TURN IT ALL OFF: set POLISH.enabled = false in selectors.js. */\n\n/* No grey flash when tapping, like a native app */\nhtml[data-igclean-polish] {\n  -webkit-tap-highlight-color: transparent;\n}\n\n/* \"Use the app\" bar above the tab bar */\nhtml[data-igclean-polish] [data-igclean-appbar] {\n  display: none !important;\n}\n\n/* Tab bar: no text selection or long-press menu on the icons, like a native tab bar */\nhtml[data-igclean-polish] [data-igclean-tabbar] {\n  -webkit-user-select: none;\n  user-select: none;\n  -webkit-touch-callout: none;\n}\n";
   const add = () => {
     const style = document.createElement("style");
     style.id = "igclean-style";
@@ -92,6 +92,29 @@
   const TEXT = {
     followButton: ["Follow", "Segui"], // en, it
     suggestedLabel: ["Suggested for you", "Suggeriti per te"], // en, it
+    useApp: ["Use the app", "Usa l'app", "Usa l’app"], // en, it (the "Use the app" bar)
+  };
+
+  // App polish: make instagram.com on a phone feel closer to the native app (owner request
+  // 2026-12-08). Code: polish.js; CSS twin: styles/app-polish.css (every rule is scoped to
+  // <html data-igclean-polish>). TURN IT ALL OFF: set enabled to false.
+  // Measured 2026-12-08 (iPhone 14 emulation): posts are already edge to edge, header 44 px,
+  // tab bar 50 px + env(safe-area-inset-bottom), dark mode follows the phone. Not restyled.
+  const POLISH = {
+    enabled: true,
+    // Touch screens only (phones, tablets): desktop never changes.
+    media: "(hover: none) and (pointer: coarse)",
+    // "Use the app" bar above the tab bar: a short position:fixed bar without links, holding an
+    // icon-only close button and a text-only <button> whose text is in TEXT.useApp.
+    appBarButton: "button",
+    appBarClose: '[role="button"] svg, button svg',
+    appBarMaxHeight: 80,
+    // Safari shows its own "Open in the App Store" banner because of this tag.
+    smartBannerMeta: 'meta[name="apple-itunes-app"]',
+    // Safari colours its toolbar area from this tag: kept equal to the page background.
+    themeColorMeta: 'meta[name="theme-color"]',
+    // The bottom tab bar = the position:fixed bar holding this link.
+    tabBarLink: 'a[href="/explore/"]',
   };
 
   // URL rules, checked in order. `to` gets the RegExp match and returns the new path.
@@ -111,7 +134,7 @@
   const HOME = { path: "/", param: "variant", defaultValue: "following", allowed: ["following", "favorites"] };
 
   global.IGClean = global.IGClean || {};
-  Object.assign(global.IGClean, { SELECTORS, EXPLORE_REEL_TILES, EXPLORE_TILE, FOR_YOU_UI, PAGES, FEED, TEXT, REDIRECTS, HOME });
+  Object.assign(global.IGClean, { SELECTORS, EXPLORE_REEL_TILES, EXPLORE_TILE, FOR_YOU_UI, PAGES, FEED, TEXT, POLISH, REDIRECTS, HOME });
 })(typeof window !== "undefined" ? window : globalThis);
 
 
@@ -253,6 +276,110 @@
 })(typeof window !== "undefined" ? window : globalThis);
 
 
+// --- src/shared/polish.js ---
+// Instagram Clean — app polish (phones only): closer to the native app.
+// No network calls, no storage, no data collection.
+// Selectors and the on/off switch: POLISH in selectors.js. CSS twin: styles/app-polish.css.
+
+(function (global) {
+  const ns = (global.IGClean = global.IGClean || {});
+  const ATTR = "data-igclean-polish";
+  const APPBAR = "data-igclean-appbar";
+  const TABBAR = "data-igclean-tabbar";
+
+  function polishEnabled() {
+    const P = ns.POLISH;
+    return !!(P && P.enabled && global.matchMedia && global.matchMedia(P.media).matches);
+  }
+
+  const isFixed = (el) => getComputedStyle(el).position === "fixed";
+
+  function fixedAncestor(el, maxDepth) {
+    for (let e = el, i = 0; e && e !== document.body && i <= maxDepth; e = e.parentElement, i++) {
+      if (isFixed(e)) return e;
+    }
+    return null;
+  }
+
+  // Safari's own App Store banner comes from a <meta> tag: drop it as soon as it appears.
+  function removeSmartBanner(root) {
+    root.querySelectorAll(ns.POLISH.smartBannerMeta).forEach((m) => m.remove());
+  }
+
+  // The "Use the app" bar: text AND shape must match, so a toast or a consent banner
+  // with different content is never touched.
+  function markAppBars() {
+    const P = ns.POLISH;
+    let count = 0;
+    for (const b of document.querySelectorAll(P.appBarButton)) {
+      if (b.querySelector("svg") || !ns.TEXT.useApp.includes((b.textContent || "").trim())) continue;
+      const bar = fixedAncestor(b, 6);
+      if (!bar || bar.hasAttribute(APPBAR)) continue;
+      if (bar.querySelector("a[href]") || !bar.querySelector(P.appBarClose)) continue;
+      if (bar.getBoundingClientRect().height > P.appBarMaxHeight) continue;
+      bar.setAttribute(APPBAR, "");
+      count++;
+    }
+    return count;
+  }
+
+  function markTabBar() {
+    if (document.querySelector(`[${TABBAR}]`)) return;
+    const link = document.querySelector(ns.POLISH.tabBarLink);
+    const bar = link && fixedAncestor(link, 12);
+    if (bar) bar.setAttribute(TABBAR, "");
+  }
+
+  // Safari's toolbar area takes the theme colour: keep it equal to the page background,
+  // in light and dark mode (Instagram's own tags don't match its dark background).
+  function syncThemeColor() {
+    if (!document.body || !document.head) return;
+    const bg = getComputedStyle(document.body).backgroundColor;
+    if (!bg || bg === "rgba(0, 0, 0, 0)") return;
+    const metas = document.head.querySelectorAll(ns.POLISH.themeColorMeta);
+    if (!metas.length) {
+      const m = document.createElement("meta");
+      m.name = "theme-color";
+      document.head.appendChild(m);
+      return syncThemeColor();
+    }
+    for (const m of metas) {
+      if (m.hasAttribute("media")) m.removeAttribute("media");
+      if (m.content !== bg) m.content = bg;
+    }
+  }
+
+  // Called on every DOM change (content.js). Returns what was done, for debug logging.
+  function applyPolish() {
+    const html = document.documentElement;
+    if (!html) return { appBars: 0 };
+    if (!polishEnabled()) {
+      html.removeAttribute(ATTR);
+      return { appBars: 0 };
+    }
+    if (!html.hasAttribute(ATTR)) html.setAttribute(ATTR, "");
+    removeSmartBanner(document);
+    const appBars = markAppBars();
+    markTabBar();
+    syncThemeColor();
+    return { appBars };
+  }
+
+  // At document start: mark <html> at once (instant CSS) and catch the App Store <meta>
+  // while the page is still being parsed.
+  function startPolishEarly() {
+    if (!polishEnabled() || !document.documentElement) return;
+    document.documentElement.setAttribute(ATTR, "");
+    const obs = new MutationObserver(() => removeSmartBanner(document));
+    obs.observe(document.documentElement, { childList: true, subtree: true });
+    removeSmartBanner(document);
+    document.addEventListener("DOMContentLoaded", () => obs.disconnect(), { once: true });
+  }
+
+  Object.assign(ns, { applyPolish, startPolishEarly, polishEnabled });
+})(typeof window !== "undefined" ? window : globalThis);
+
+
 // --- src/content/content.js ---
 // Instagram Clean — content script entry point (Chrome / Edge, and the iPhone userscript)
 // Instagram is a single-page app: content is loaded dynamically and the URL
@@ -335,6 +462,8 @@
       checkUrl();
       const r = IG.applyFilters(document);
       if (r.suggestedReels) log("Hidden suggested reels:", r.suggestedReels);
+      const pr = IG.applyPolish ? IG.applyPolish() : { appBars: 0 };
+      if (pr.appBars) log("Hidden \"Use the app\" bar:", pr.appBars);
     });
   }
 
@@ -345,10 +474,13 @@
       subtree: true,
     });
     addEventListener("popstate", run);
+    // Light/dark switch on the phone: re-sync the toolbar colour (polish.js).
+    if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", run);
     log("loaded");
   }
 
   IG.markPage();
+  if (IG.startPolishEarly) IG.startPolishEarly();
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", start, { once: true });
   } else {
