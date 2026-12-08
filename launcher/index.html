@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" class="setup">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instagram Clean: Home Screen icon</title>
+<!-- Setup guide for the Home Screen launcher (go/). No analytics, no cookies, no storage. -->
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <img class="icon" src="icon.svg" alt="" width="96" height="96">
+  <h1>Instagram without Reels, from your Home Screen</h1>
+  <p class="muted">For iPhone with the <b>Userscripts</b> app and the
+    <a href="https://github.com/leonardoneirotti/instagram-clean">Instagram Clean</a> script installed.
+    Open this page in <b>Safari</b>.</p>
+
+  <div class="card">
+    <h2>Why not just “Add to Home Screen” on Instagram?</h2>
+    <p>Instagram declares itself a web app, so that icon opens outside Safari. Safari extensions,
+      Userscripts included, don't run there, so Reels come back. The icon below opens
+      <b>Safari</b> instead, where the filter runs.</p>
+  </div>
+
+  <div class="card">
+    <h2>Option 1: launcher icon <span class="badge">recommended</span></h2>
+    <ol>
+      <li>Tap the button below (don't type its address: the page then forwards straight to Instagram).</li>
+      <li>On the next page: <b>Share</b> → <b>Add to Home Screen</b> → name it → <b>Add</b>.
+        On iOS 26 or later, turn <b>Open as Web App</b> off first.</li>
+      <li>Remove the old Instagram icon from your Home Screen, if you had one.</li>
+    </ol>
+    <a class="button" href="go/">Open the launcher page</a>
+  </div>
+
+  <div class="card">
+    <h2>Option 2: Shortcuts icon</h2>
+    <ol>
+      <li>Long-press the icon below → <b>Save to Photos</b> (optional, for a nice icon).</li>
+      <li>Open <b>Shortcuts</b> → <b>+</b> → <b>Add Action</b> → search <b>Open URLs</b>.</li>
+      <li>Type the URL <span class="url">https://leonardoneirotti.github.io/instagram-clean/go/</span></li>
+      <li>Tap the shortcut's name at the top → <b>Rename</b> (e.g. <i>Instagram</i>), then
+        <b>Add to Home Screen</b> → tap the icon → <b>Choose Photo</b> → <b>Add</b>.</li>
+    </ol>
+    <img class="shot" src="icon-1024.png" alt="Launcher icon to save">
+    <p class="note">Shows a small “running” banner for a moment each time.</p>
+  </div>
+
+  <div class="card">
+    <h2>Make Safari feel more like the app</h2>
+    <p>On Instagram, tap <b>AA</b> (or the page menu) in the address bar → <b>Hide Toolbar</b>. Tap the
+      bottom edge of the screen to bring it back.</p>
+  </div>
+
+  <p class="note">This page and the launcher collect nothing: no analytics, no cookies. They are
+    served by GitHub Pages.</p>
+</main>
+</body>
+</html>

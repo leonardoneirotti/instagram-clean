@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instagram Clean</title>
+<!--
+  Home Screen launcher for Instagram Clean (https://github.com/leonardoneirotti/instagram-clean).
+  Tapping the Home Screen icon opens this page in Safari, which forwards to instagram.com in the
+  same Safari tab, where the Instagram Clean userscript runs.
+  On purpose there is NO web-app manifest and NO apple-mobile-web-app-capable tag: without them
+  iOS 18 opens the icon in Safari, not as a separate web app (where extensions don't run).
+  No analytics, no cookies, no storage.
+-->
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<script>
+  (function () {
+    var standalone = navigator.standalone === true ||
+      (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+    var fromSetup = false;
+    try { fromSetup = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
+    if (!standalone && !fromSetup) {
+      location.replace("https://www.instagram.com/");
+    } else {
+      document.documentElement.className = standalone ? "standalone" : "setup";
+    }
+  })();
+</script>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main>
+  <img class="icon" src="../icon.svg" alt="" width="96" height="96">
+
+  <section class="only-setup">
+    <h1>Now add this page to your Home Screen</h1>
+    <ol>
+      <li>Tap <b>Share</b> <span class="key">⬆︎</span> (bottom bar, or <b>•••</b> first).</li>
+      <li>Tap <b>Add to Home Screen</b>.</li>
+      <li>Change the name if you like (for example <i>Instagram</i>).</li>
+      <li>If you see <b>Open as Web App</b> (iOS 26 and later), turn it <b>off</b>.</li>
+      <li>Tap <b>Add</b>. Then open Instagram with the new icon.</li>
+    </ol>
+    <p class="note">The icon opens Safari and goes straight to Instagram, where the filter runs.</p>
+  </section>
+
+  <section class="only-standalone">
+    <h1>This icon opened as a web app</h1>
+    <p>In a Home Screen web app Safari extensions don't run, so Instagram Clean can't hide Reels here.</p>
+    <p>Delete this icon, then add it again from Safari with <b>Open as Web App</b> turned <b>off</b>.</p>
+  </section>
+
+  <noscript><p><a class="button" href="https://www.instagram.com/">Open Instagram</a></p></noscript>
+  <p class="only-setup"><a class="button" href="https://www.instagram.com/">Open Instagram now</a></p>
+</main>
+</body>
+</html>

@@ -121,13 +121,22 @@ no profile Reels tab, Explore photos only), nothing odd. Rows not covered by the
 | Log in | ✅ owner 2026-12-08 | |
 | Home feed (photos, carousels) | ✅ owner 2026-12-08 (Following feed) | For you removed in v0.3.0 |
 | Ordinary video posts play | ✅ owner 2026-12-08 (a friend's reel) | |
-| Stories: view | **to verify** | Emulation: Stories row present |
+| Stories: view | **to verify** | Emulation (2026-12-08, v0.5.0): full-screen viewer, tab bar hidden; tap right/left = next/previous story; fast swipe left/right = next/previous person; fast swipe down = close (Instagram's own gestures, worked in 2 of 3 emulated swipe-downs); Like and Send icons at the bottom. Photo letterboxed (≈28 px each side on a 390 × 664 viewport) |
 | Stories: post | **to verify** | Emulation: "Your story +" present |
-| Direct Messages: read/send | **to verify** | Emulation: Messages tab in bottom bar |
+| Direct Messages: read/send | **to verify** | Emulation (2026-12-08): inbox is a full-height fixed screen (header, search, notes row, scrolling list), like the app. Chats not opened (owner rule), so the message bar above the iOS keyboard is untested |
 | Post a photo | **to verify** | Emulation: "Create" (+) at top |
 | Likes & comments | **to verify** | |
 | Notifications | **to verify** | Emulation: heart icon → `/notifications/` |
-| "Open in app" banners/nags | v0.4.0: "Use the app" bar hidden (✅ emulation), `apple-itunes-app` tag removed (real iPhone **to verify**) | One-time pop-ups seen in Phase 0 not reproducible on the research profile: not handled |
+| "Open in app" banners/nags | v0.4.0: "Use the app" bar hidden (✅ emulation), `apple-itunes-app` tag removed (real iPhone **to verify**) | One-time pop-ups seen in Phase 0 not reproducible on the research profile: not handled. The `apple-itunes-app` tag is in the first 8 KB of Instagram's HTML, so Safari may read it before the script can remove it: Safari's own grey banner may still appear (close it with ✕) |
+| Viewport / safe areas | Already set by Instagram | `viewport-fit=cover`; header fixed 44 px; tab bar 50 px + `env(safe-area-inset-bottom)` |
+
+### 4b. What can and can't feel like the app (2026-12-08)
+| Can (done or already there) | Can't, from a web page in Safari |
+|---|---|
+| Bottom tab bar, safe area, edge-to-edge posts, dark mode, Stories gestures, full-height inbox (Instagram already does these) | Hide Safari's address bar/toolbar from the page: only the owner can, with **AA → Hide Toolbar** |
+| "Use the app" bar, App Store tag, toolbar colour, tap flash, tab-bar long-press (v0.4.0 polish) | Full-screen web-app mode **with** the filter: extensions don't run in Home Screen web apps |
+| Home Screen icon that opens Safari (launcher, v0.5.0) | Push notifications, camera features, haptics, app-switcher entry of its own |
+| | Message bar above the keyboard in chats: untestable here (chats not opened; Chromium has no iOS keyboard), left to Instagram |
 
 ## 5. Userscripts app (iPhone route: decided, no Mac)
 | Question | Status |
@@ -139,7 +148,8 @@ no profile Reels tab, Explore photos only), nothing odd. Rows not covered by the
 | Updates via `@updateURL` → `dist/instagram-clean.meta.js` | ✅ owner 2026-12-08: v0.3.0 → v0.3.1 arrived (app shows 0.3.1) (Userscripts docs: periodic check, shown in the popup; the docs warn the update process is incomplete, their issue #248) |
 | Script listed and enabled for instagram.com in Safari | ✅ owner 2026-12-08 (5-point check passed) |
 | Runs at document-start (Reels tab hidden with no flash) | **to verify** |
-| Still runs when Instagram is opened from a Home Screen icon | **Probably not** (research 2026-12-08, not tested; the owner doesn't use one). Instagram's manifest says `"display": "standalone"`, so on iOS 18 the icon opens as a web app outside Safari. Apple engineer, Developer Forums thread 715634 (Sep 2022): "It's expected that extensions do not work in standalone web apps at this time." WebKit bug 238151 (extensions & content blockers in standalone apps) is RESOLVED MOVED to Safari, not fixed in WebKit. iOS 26 (WebKit Safari 26 post) opens every Home Screen site as a web app by default but adds an **Open as Web App** switch; off = opens in Safari, where the script runs. No source found saying extensions now run in web apps |
+| Still runs when Instagram is opened from a Home Screen icon | **No** — owner, real iPhone, iOS 18.7.8, v0.4.0 (2026-12-08): Instagram's own Home Screen icon opens full screen and shows Reels; in Safari the filter works. Why: Instagram's HTML links a manifest with `"display": "standalone"` (and has `mobile-web-app-capable`), so the icon opens as a separate web app. Extensions are not loaded there at all, so a reload or later injection can't help. Sources: Apple engineer, Developer Forums thread 715634 (Sep 2022): "It's expected that extensions do not work in standalone web apps at this time."; WebKit bug 238151 RESOLVED MOVED (not fixed in WebKit); Userscripts issue #251 (collaborator: a PWA "won't load any extensions"; owner: ordinary Home Screen bookmarks open in Safari "and thus all extensions work normally") and discussion #347 (owner: no extension support for PWAs). No source says this changed in iOS 18 or 26 |
+| Home Screen icon **without** Reels | ✅ design, v0.5.0: launcher page on GitHub Pages (`launcher/`, https://leonardoneirotti.github.io/instagram-clean/go/) with no manifest and no web-app tags, so iOS 18 opens its icon in Safari; it forwards to instagram.com in the same tab (`location.replace`), where the script runs. Emulation: forwards on a fresh load, shows the add-to-Home-Screen steps when opened from the setup page, shows a warning instead when opened as a web app (`navigator.standalone`). Real iPhone **to verify**. iOS 26: turn **Open as Web App** off when adding. Alternative: a Shortcuts "Open URLs" icon to the same address |
 
 ## 6. Daily-use check
 - Is Safari (or a Home Screen shortcut) good enough to replace the official app? **to verify**
@@ -153,7 +163,7 @@ no profile Reels tab, Explore photos only), nothing odd. Rows not covered by the
 | `aria-label` values ("Reels", "Reel") are translated too | Explore/nav filters may break in Italian | `href` first; aria-labels as a second signal; verify in the owner's language |
 | Desktop video clicks go to `/reels/<id>/` | Current redirect would block friends' videos | Rewrite to `/p/<id>/` instead of redirecting home (section 8) |
 | Hidden bottom-bar item leaves a gap on mobile | Cosmetic | Hide the tab's container, not only the link (Phase 2) |
-| Home Screen web app doesn't run Userscripts | iPhone shortcut shows Reels | Open via Safari, or add the shortcut with "Open as Web App" off (**to verify**) |
+| Home Screen web app doesn't run Userscripts | iPhone shortcut shows Reels | ✅ confirmed by the owner. Launcher icon that opens Safari (v0.5.0, real iPhone **to verify**) |
 | Userscripts doesn't pick up an update | Old script runs | Bump `version` every release; reopen the install link manually |
 | Mobile web lacks features (posting, DMs…) | Can't fully replace the app | Record in section 4 |
 | Automated research browser | Instagram may flag the new "device" | Research is read-only and modest; the extension itself does no automation |

@@ -8,8 +8,8 @@ Work through the phases **sequentially**. Do not start a later phase while criti
 requirements of the current one are still unvalidated.
 
 ## Current status
-- Phase: **7 — Maintenance (v0.4.0: iPhone app polish)**. Phases 0–6 complete. Real iPhone: 5-point check ✅ (iOS 18.7.8),
-  update v0.3.0 → v0.3.1 arrived ✅; Home Screen icon not used by the owner.
+- Phase: **7 — Maintenance (v0.5.0: Home Screen launcher)**. Phases 0–6 complete. Real iPhone: 5-point check ✅ (iOS 18.7.8),
+  update v0.3.0 → v0.3.1 arrived ✅. Owner saw Reels in Instagram's own Home Screen icon (web app) → launcher (v0.5.0).
 - Update this section at the end of every session.
 
 ### Done (session 1, 2026-12-07)
@@ -78,8 +78,19 @@ requirements of the current one are still unvalidated.
 - Home Screen web apps: Instagram's manifest is `display: standalone`; Apple (2022): extensions
   don't run in standalone web apps; iOS 26 adds an "Open as Web App" switch. See FEASIBILITY §5.
 
+### Session 5 (2026-12-08) — Home Screen launcher, v0.5.0
+- Settled: extensions/Userscripts never run in a Home Screen web app (owner saw Reels there; Apple forum 715634,
+  WebKit 238151, Userscripts #251/#347). Not fixable in the script.
+- `launcher/` (GitHub Pages via `.github/workflows/pages.yml`, https://leonardoneirotti.github.io/instagram-clean/):
+  setup page + `go/` (no manifest/web-app tags → icon opens Safari → `location.replace` to instagram.com).
+  Icons from `launcher/icon.svg` via `node tools/launcher-icons.js`. Pages enabled with build_type=workflow.
+- Measured, nothing to add: Stories gestures (Instagram's own, fast swipes), full-height inbox. A swipe-down
+  helper was written then removed (slow emulated swipes gave a false "missing"; use fast CDP touch swipes).
+- Fix: URL rules followed to the final target in one step (`finalTarget` in content.js), guard re-check,
+  re-check on `pageshow`/`visibilitychange`.
+
 ### Next (Phase 7 — maintenance)
-0. Owner: check on the real iPhone that v0.4.0 arrived and the App Store banner / "Use the app" bar are gone.
+0. Owner: on the real iPhone, v0.5.0 arrived; launcher icon opens Safari without Reels; which banner they still see (exact text).
 1. When the owner reports a broken surface: reproduce with the research browser, fix
    `selectors.js` + CSS twin, bump the version, rebuild, update TEST_LOG, push.
 2. Not tested yet: Favorites feed, Edge, likes/comments (read-only rule).

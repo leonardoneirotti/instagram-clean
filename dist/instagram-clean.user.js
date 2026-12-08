@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Instagram Clean
 // @namespace    https://github.com/leonardoneirotti/instagram-clean
-// @version      0.4.0
+// @version      0.5.0
 // @description  Use Instagram Web without Reels. No data collection.
 // @homepageURL  https://github.com/leonardoneirotti/instagram-clean
 // @updateURL    https://raw.githubusercontent.com/leonardoneirotti/instagram-clean/main/dist/instagram-clean.meta.js
@@ -392,8 +392,21 @@
   const DEBUG = false; // true: log redirects and hidden posts to the console (testing only)
   const log = (...a) => DEBUG && console.log("[Instagram Clean]", ...a);
 
+  // Follow the URL rules to the end in one step (e.g. /reels/ → / → /?variant=following), so
+  // Instagram never gets a chance to show an intermediate page such as "/" (For you).
+  function finalTarget(pathname, search) {
+    let target = null;
+    for (let i = 0; i < 4; i++) {
+      const u = new URL(target || pathname + search, location.origin);
+      const next = IG.redirectTarget(u.pathname, u.search);
+      if (!next || next === target) break;
+      target = next;
+    }
+    return target;
+  }
+
   // 1) Full page load: redirect before Instagram even starts.
-  const first = IG.redirectTarget(location.pathname, location.search);
+  const first = finalTarget(location.pathname, location.search);
   if (first) {
     log("Redirect:", location.pathname + location.search, "→", first);
     location.replace(first);
@@ -427,7 +440,7 @@
       if (!a || a.target === "_blank") return;
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin) return;
-      const target = IG.redirectTarget(url.pathname, url.search);
+      const target = finalTarget(url.pathname, url.search);
       if (!target) return;
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -443,10 +456,15 @@
   let lastTarget = null;
   let lastTime = 0;
   function checkUrl() {
-    const target = IG.redirectTarget(location.pathname, location.search);
+    const target = finalTarget(location.pathname, location.search);
     if (!target) return;
     const now = Date.now();
-    if (target === lastTarget && now - lastTime < 3000) return; // already on its way
+    if (target === lastTarget && now - lastTime < 3000) {
+      // Already on its way: look again once the guard has expired, in case Instagram
+      // changed the URL back in the meantime.
+      setTimeout(run, 3000 - (now - lastTime) + 50);
+      return;
+    }
     lastTarget = target;
     lastTime = now;
     log("URL redirected:", location.pathname + location.search, "→", target);
@@ -474,6 +492,10 @@
       subtree: true,
     });
     addEventListener("popstate", run);
+    // Tab shown again without a reload (Safari back/forward cache, back from another app or
+    // the Home Screen launcher): check the URL rules and filters again at once.
+    addEventListener("pageshow", run);
+    document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && run());
     // Light/dark switch on the phone: re-sync the toolbar colour (polish.js).
     if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", run);
     log("loaded");

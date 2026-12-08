@@ -15,7 +15,7 @@ Columns:
 
 Automated URL-rule tests: `npm test` (tests/redirect.test.js), 4/4 pass on 2026-12-08.
 
-Latest run: **2026-12-08, v0.4.0 (app polish, rows 21–27)**, iPhone emulation = Playwright "iPhone 14"
+Latest run: **2026-12-08, v0.5.0 (Home Screen launcher + URL fix, rows 28–35)**: iPhone 14 emulation (English; light and dark for the launcher) and desktop; screenshots `v05-*`, `launcher-*`. Previous: **v0.4.0 (app polish, rows 21–27)**, iPhone emulation = Playwright "iPhone 14"
 (390×664), light and dark, English and Italian; before/after screenshots in `.research/screenshots/`
 (`polish-before-*`, `polish-after-*`, not committed). Rows 1–20: v0.3.0 (Phase 3 on the PC). Read-only: nothing was liked, commented,
 posted or sent. One Story was viewed per layout (no reply); the DM inbox list was loaded, no
@@ -50,6 +50,14 @@ thread was opened.
 | 25 | Light / dark mode | Follows the phone; Safari toolbar colour = page | n/a | — | ✅ | — | Instagram already follows the phone (account appearance not changed). Polish syncs `theme-color` to the page background: 255,255,255 / 12,16,20, re-synced on a live switch |
 | 26 | Posting, Stories, DMs, likes, comments with polish ON | Unchanged | n/a | — | ✅ | — | Read-only: Like/Share buttons reachable (not covered), comments page opens with the box above the tab bar, Create opens "Post / Story", a Story plays with reply box reachable, inbox list 18 rows. Nothing pressed, typed or sent |
 | 27 | Desktop with v0.4.0 | Polish never applies | ✅ | — | n/a | n/a | Not a touch screen → no `data-igclean-polish`, theme-color tags untouched; Reels filtering, Following home, Explore unchanged; 0 errors |
+| 28 | Instagram's own Home Screen icon | — | n/a | — | n/a | ❌ | Owner 2026-12-08, iOS 18.7.8, v0.4.0: opens as a full-screen web app, Reels are back. Not fixable: extensions don't run in web apps (FEASIBILITY §5). Use the launcher (row 29) |
+| 29 | Launcher icon (`launcher/go/`) | Opens Safari, forwards to Instagram, filter runs | n/a | — | ✅ | — | Emulation (local copy of the page): fresh load → `https://www.instagram.com/` via `location.replace`; no manifest / web-app tags; `apple-touch-icon` set. Real iPhone: to verify |
+| 30 | Launcher setup mode | Opened from the setup page's button: shows the Add to Home Screen steps, no forwarding | n/a | — | ✅ | — | Light and dark |
+| 31 | Launcher opened as a web app | Shows "delete and re-add with Open as Web App off", no forwarding | n/a | — | ✅ | — | `navigator.standalone = true` simulated |
+| 32 | `/reels/` reached in-app or on tab return | Lands on Following in one step | ✅ | — | ✅ | — | `/reels/` pushed, then `pageshow` / `visibilitychange` / `popstate`: 5/5 end on `/?variant=following` (v0.4.0 code: 1 of 3 stayed on `/`, i.e. For you) |
+| 33 | Stories gestures | Like the app | n/a | — | ✅ | — | Instagram's own: tap left/right, fast swipe left/right = next/previous person, fast swipe down = close (2 of 3 emulated). Nothing added. Viewed only, no reply |
+| 34 | Home Stories row on the phone | Shown | n/a | — | ⚠️ | — | Once (first load after starting the browser) the row stayed empty with the script on; 6 later loads with and without the script all showed it. Not reproduced |
+| 35 | v0.5.0 regression | Rows 1, 4, 6, 7, 8, 10, 21 unchanged | ✅ | — | ✅ | — | Phone: Following + Stories row, 4 tab icons, inbox list, Explore 0 reels, "Use the app" bar hidden, App Store tag removed, `/reels/` → Following, 0 errors. Desktop: no polish attribute, For you tabs hidden, Explore 0 reels, 0 errors |
 
 ## Known false positives / missed Reels / issues
 - Fixed in v0.3.0: Explore empty cells (grid re-flow); mobile "Following" title tap reloaded the

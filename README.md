@@ -8,8 +8,9 @@ surfaces on instagram.com while keeping posts, Stories, DMs, profiles, likes and
 - **Desktop:** Chrome / Edge extension (Manifest V3)
 - **iPhone:** the same code as a userscript, run in Safari by the free Userscripts app (no Mac needed)
 - **Privacy:** no data collection, no accounts, no network requests. It never sees your password.
+- **Home Screen icon:** a small launcher page that opens Instagram in Safari, where the filter runs (see below)
 
-> **Status: v0.4.0.** Tested in Chromium (desktop and iPhone layout, English and Italian) and on a
+> **Status: v0.5.0.** Tested in Chromium (desktop and iPhone layout, English and Italian) and on a
 > real iPhone (iOS 18.7.8, Safari + Userscripts). Details: [`tests/TEST_LOG.md`](tests/TEST_LOG.md).
 
 ## What it does
@@ -71,14 +72,43 @@ plays · `instagram.com/reels/` goes home · no Reels tab on profiles, Explore s
 script in the Userscripts app and look for the `@version` line. If an update doesn't arrive, open
 the install link again (steps 3–4).
 
+## iPhone: a Home Screen icon without Reels
+
+Don't use Safari's **Add to Home Screen** on Instagram itself. Instagram declares itself a web app,
+so that icon opens full screen *outside* Safari. Safari extensions (Userscripts included) are not
+loaded there at all, so Reels come back and no reload can fix it. Instead, add the **launcher**: a
+tiny page with no web-app settings, so its icon opens **Safari** and goes straight to Instagram.
+
+1. In **Safari**, open **https://leonardoneirotti.github.io/instagram-clean/**
+2. Tap **Open the launcher page**. Use the button: typing the launcher's address takes you straight to Instagram.
+3. Tap **Share** → **Add to Home Screen**. Rename it if you like (e.g. *Instagram*). On iOS 26 or
+   later, turn **Open as Web App** off. Tap **Add**.
+4. Delete the old Instagram icon from the Home Screen (long-press → Remove Bookmark / Delete).
+5. Tap the new icon: Safari opens Instagram on the Following feed, with no Reels.
+6. Optional, more app-like: on Instagram tap **AA** → **Hide Toolbar** (tap the bottom edge to bring
+   it back).
+
+**Alternative: a Shortcuts icon.** Shortcuts → **+** → *Open URLs* →
+`https://leonardoneirotti.github.io/instagram-clean/go/` → rename → **Add to Home Screen** (you can
+use the icon saved from the setup page). It works the same but shows a small "running" banner.
+
+| | Launcher icon | Shortcuts icon | Instagram's own icon |
+|---|---|---|---|
+| Reels hidden | ✅ (opens Safari) | ✅ (opens Safari) | ❌ (web app: no extensions) |
+| Feels like an app | Good: one tap, nice icon; Safari's bar shows unless hidden | Same, plus a "running" banner | Best (full screen), but with Reels |
+| Downsides | Each tap may open a new Safari tab (Settings → Apps → Safari → Close Tabs → After One Day keeps them tidy). The page is served by GitHub Pages (no analytics) | More setup steps | — |
+
 ## Known limitations
 
 - **Only Instagram in a browser.** The Instagram app is not changed. On the iPhone use
   instagram.com in Safari.
-- **No Home Screen icon.** Instagram declares itself a web app, so an "Add to Home Screen" icon opens
-  it outside Safari, where Safari extensions (and so Userscripts) don't run: Reels come back there.
-  Use Safari itself (a Safari bookmark or Favorite is fine). On iOS 26 you can switch **Open as Web
-  App** off when adding the icon, so it opens in Safari. Not tested on a real iPhone.
+- **No full-screen web app.** Instagram's own Home Screen icon opens outside Safari, where
+  extensions never run: Reels come back (confirmed on iOS 18.7.8). Use the launcher icon above; it
+  shows Safari's address bar (hide it with AA → Hide Toolbar).
+- **Not like the app:** Safari's toolbar (only you can hide it), push notifications, and a message
+  bar above the keyboard in chats (untested: chats were not opened during testing). Stories
+  gestures (tap, swipe left/right/down) and the full-height inbox are Instagram's own and already
+  work like the app.
 - **Suggested photos and ads stay** in the rare case they appear. Only suggested *reels* are hidden.
   The Following feed showed no suggestions or ads in testing.
 - **Reels from people you follow stay on purpose.** On a profile, the Reels tab is hidden, but
@@ -100,6 +130,9 @@ the install link again (steps 3–4).
 | iPhone: Reels are back / nothing is hidden | **AA → Userscripts**: the extension must be allowed and *Instagram Clean* switched on. Then reload the page. In the Userscripts app, check the script is enabled. |
 | iPhone: the update doesn't arrive | Check `@version` in the Userscripts app and compare with [`dist/instagram-clean.meta.js`](dist/instagram-clean.meta.js). If it's older, open the install link again. |
 | Desktop: nothing is hidden | On `chrome://extensions`, check *Instagram Clean* is **on**, click ⟳ reload, then refresh Instagram. If the card shows an **Errors** button, open it and copy the message. |
+| iPhone: Reels appear when opening from the Home Screen | That icon is Instagram's own web app. Delete it and add the launcher instead (see *Home Screen icon*). |
+| iPhone: the launcher icon shows "This icon opened as a web app" | Delete it and add it again with **Open as Web App** off (iOS 26+). |
+| iPhone: the launcher icon shows the setup steps every time | It was added with the setup address. Delete it, open the setup page, tap **Open the launcher page**, then add that page. |
 | iPhone: the "Use the app" bar or an App Store banner is back | Instagram may have changed the bar. Tell us the exact text and page in an issue. Safari's own banner can be closed with its ✕. |
 | Desktop: the extension disappeared | The project folder was moved or deleted. **Load unpacked** again from its new place. |
 | A Reels surface came back, or a normal post is hidden | Instagram probably changed its website. Switch the extension/script off and reload to confirm, then [open an issue](https://github.com/leonardoneirotti/instagram-clean/issues) saying which page and device. Don't include usernames or screenshots of other people's posts. |
@@ -134,6 +167,7 @@ commit when `dist/` is out of date: run `npm run build` and `git add dist/`.
 | `extension/` | Desktop extension source (shared code in `extension/src/shared/`) |
 | `userscript/` + `scripts/` | iPhone userscript header, build and dist check |
 | `dist/` | Built userscript (`.user.js`) and its update header (`.meta.js`) |
+| `launcher/` | Home Screen launcher pages, published to GitHub Pages by `.github/workflows/pages.yml` (icons: `node tools/launcher-icons.js`) |
 | `tests/` | Manual test log and unit tests |
 | `tools/` | Research helpers (DevTools probe, Playwright research browser) |
 

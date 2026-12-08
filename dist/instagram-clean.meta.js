@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Instagram Clean
 // @namespace    https://github.com/leonardoneirotti/instagram-clean
-// @version      0.4.0
+// @version      0.5.0
 // @description  Use Instagram Web without Reels. No data collection.
 // @homepageURL  https://github.com/leonardoneirotti/instagram-clean
 // @updateURL    https://raw.githubusercontent.com/leonardoneirotti/instagram-clean/main/dist/instagram-clean.meta.js

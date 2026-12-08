@@ -1,0 +1,60 @@
+/* Instagram Clean launcher pages. Light and dark follow the phone. */
+:root {
+  color-scheme: light dark;
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --text: #111827;
+  --muted: #5b6472;
+  --accent: #1e40af;
+  --line: #e3e6ea;
+  --on-accent: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b0f14;
+    --card: #151a21;
+    --text: #eef1f4;
+    --muted: #9aa4b1;
+    --accent: #7aa2ff;
+    --line: #26303b;
+    --on-accent: #0b0f14;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body {
+  font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  -webkit-text-size-adjust: 100%;
+}
+main { max-width: 34rem; margin: 0 auto; }
+.icon { display: block; width: 88px; height: 88px; border-radius: 20px; margin: 8px auto 20px; }
+h1 { font-size: 1.45rem; line-height: 1.2; margin: 0 0 .75rem; text-align: center; }
+h2 { font-size: 1.1rem; margin: 0 0 .5rem; }
+p, li { color: var(--text); }
+.note, .muted { color: var(--muted); font-size: .92rem; }
+ol { padding-left: 1.3rem; margin: .5rem 0 1rem; }
+li { margin: .35rem 0; }
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  padding: 16px 18px; margin: 14px 0;
+}
+.badge {
+  display: inline-block; font-size: .75rem; font-weight: 600; letter-spacing: .02em;
+  color: var(--on-accent); background: var(--accent); border-radius: 999px; padding: 2px 9px; margin-left: 6px;
+  vertical-align: 2px;
+}
+.button {
+  display: block; text-align: center; text-decoration: none; font-weight: 600;
+  color: var(--on-accent); background: var(--accent); border-radius: 12px; padding: 13px 16px; margin: 14px 0 6px;
+}
+.button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+.key { display: inline-block; min-width: 1.4em; text-align: center; }
+.shot { display: block; width: 160px; height: 160px; border-radius: 34px; margin: 10px auto; }
+a { color: var(--accent); }
+.url { overflow-wrap: anywhere; font-weight: 600; }
+
+/* go/: nothing is shown while forwarding to Instagram */
+.only-setup, .only-standalone { display: none; }
+html.setup .only-setup, html.standalone .only-standalone { display: block; }
+html:not(.setup):not(.standalone) main > .icon { visibility: hidden; }

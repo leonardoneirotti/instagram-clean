@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Instagram Clean launcher icon (original artwork, MIT). Photos only: a clean 2×2 grid. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14b8a6"/>
+      <stop offset="1" stop-color="#1e40af"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <g fill="#ffffff">
+    <rect x="252" y="252" width="244" height="244" rx="56"/>
+    <rect x="528" y="252" width="244" height="244" rx="56" fill-opacity="0.78"/>
+    <rect x="252" y="528" width="244" height="244" rx="56" fill-opacity="0.78"/>
+    <rect x="528" y="528" width="244" height="244" rx="56"/>
+  </g>
+</svg>
