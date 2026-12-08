@@ -10,7 +10,7 @@ surfaces on instagram.com while keeping posts, Stories, DMs, profiles, likes and
 - **Privacy:** no data collection, no accounts, no network requests. It never sees your password.
 - **Home Screen icon:** a small launcher page that opens Instagram in Safari, where the filter runs (see below)
 
-> **Status: v0.6.0.** Tested in Chromium (desktop and iPhone layout, English and Italian) and on a
+> **Status: v0.6.1** (same filter as v0.5.0; the v0.6.0 polish was rolled back). Tested in Chromium (desktop and iPhone layout, English and Italian) and on a
 > real iPhone (iOS 18.7.8, Safari + Userscripts). Details: [`tests/TEST_LOG.md`](tests/TEST_LOG.md).
 
 ## What it does
@@ -25,18 +25,14 @@ surfaces on instagram.com while keeping posts, Stories, DMs, profiles, likes and
 | The Reels tab on profiles | The "Favorites" feed (accounts you picked) |
 | Suggested reels from accounts you don't follow | |
 
-### iPhone: closer to the native app (v0.4.0, v0.6.0)
+### iPhone: closer to the native app (v0.4.0)
 
 On a phone (touch screen only; the desktop never changes) it also:
 - removes the **"Use the app"** bar and Instagram's tag that makes Safari show an "Open in the App Store" banner;
 - colours Safari's toolbar area like the page, in **light and dark mode** (Instagram already follows the phone's mode);
 - removes the grey flash when tapping, and the long-press menu on the tab bar icons;
-- dims an icon while you press it, like the app (v0.6.0);
-- no Safari link preview when you long-press a photo in a grid (v0.6.0);
-- keeps Safari from enlarging text on its own (v0.6.0);
-- **status-bar guard** (v0.6.0): if Safari ever reports a status-bar area at the top (it normally
-  doesn't in a tab), the header and Messages screens move below it so nothing is cut off. With the
-  normal value 0 it does nothing.
+- (v0.6.0 added pressed-icon dimming, no grid link preview and a status-bar guard; **rolled back in
+  v0.6.1** after Reels came back on the owner's iPhone, see `tests/TEST_LOG.md`.)
 
 Compared screen by screen in iPhone emulation (home, Stories, Explore, profile, post, comments,
 inbox, one chat, Activity): Instagram's mobile site already matches the app's layout. It has edge-to-edge
@@ -63,7 +59,9 @@ Keep the folder: Chrome loads the extension from it.
 
 ## Install on iPhone (no Mac, no iCloud)
 
-1. Install **Userscripts** (free, App Store) and open it once.
+1. Install **Userscripts** (free, App Store) and open it once. The app itself only shows a setup
+   screen; your scripts are managed in Safari (**AA → Userscripts**) and stored in
+   **Files → On My iPhone → Userscripts**.
 2. Settings → Apps → Safari → Extensions → **Userscripts** → on, and set its permission to
    **All Websites** (Always Allow). Allowing only instagram.com is not enough: the install prompt
    in step 4 then doesn't appear on the GitHub link.
@@ -77,8 +75,9 @@ plays · `instagram.com/reels/` goes home · no Reels tab on profiles, Explore s
 
 **Updating the iPhone version:** automatic. Userscripts checks the script's update link
 (`dist/instagram-clean.meta.js`) now and then and offers newer versions under **AA → Userscripts**
-(confirmed working on 2026-12-08, v0.3.0 → v0.3.1). To see which version you have, open the
-script in the Userscripts app and look for the `@version` line. If an update doesn't arrive, open
+(confirmed working on 2026-12-08, v0.3.0 → v0.3.1). To see which version you have: in Safari tap
+**AA → Userscripts** (the script is listed there), or open **Files → On My iPhone → Userscripts →
+instagram-clean.user.js** and look for the `@version` line near the top. If an update doesn't arrive, open
 the install link again (steps 3–4).
 
 ## iPhone: a Home Screen icon without Reels
@@ -100,7 +99,8 @@ tiny page with no web-app settings, so its icon opens **Safari** and goes straig
 **Safari layout:** both work. With **Settings → Apps → Safari → Single Tab** (address bar at the
 top) the page reaches the bottom of the screen and Instagram's tab bar grows by the home-indicator
 area (tested with the iPhone safe area simulated: 50 + 34 px). With **AA → Hide Toolbar** the same
-applies; the status-bar guard covers the top.
+applies at the bottom. At the top, Instagram keeps its header at y=0; Safari tabs normally reserve
+no status-bar space there, so it should be fine (check it on your iPhone).
 
 **Open Messages or Activity directly:** add `?to=inbox` or `?to=activity` to the launcher address,
 e.g. `https://leonardoneirotti.github.io/instagram-clean/go/?to=inbox` (useful for a second icon or
@@ -176,8 +176,8 @@ automation is the only way round that.
 | Problem | What to do |
 |---|---|
 | iPhone: no install prompt on the GitHub link | Set the Userscripts permission to **All Websites** (Settings → Apps → Safari → Extensions → Userscripts). |
-| iPhone: Reels are back / nothing is hidden | **AA → Userscripts**: the extension must be allowed and *Instagram Clean* switched on. Then reload the page. In the Userscripts app, check the script is enabled. |
-| iPhone: the update doesn't arrive | Check `@version` in the Userscripts app and compare with [`dist/instagram-clean.meta.js`](dist/instagram-clean.meta.js). If it's older, open the install link again. |
+| iPhone: Reels are back / nothing is hidden | **AA → Userscripts**: the extension must be allowed and *Instagram Clean* switched on. Then reload the page. In **Files → On My iPhone → Userscripts**, check `instagram-clean.user.js` is there and its `@version` is the latest. Also check you're in **Safari** (address bar / AA visible), not the Instagram app. |
+| iPhone: the update doesn't arrive | Check `@version` (Files → On My iPhone → Userscripts → the script) and compare with [`dist/instagram-clean.meta.js`](dist/instagram-clean.meta.js). If it's older, open the install link again. |
 | Desktop: nothing is hidden | On `chrome://extensions`, check *Instagram Clean* is **on**, click ⟳ reload, then refresh Instagram. If the card shows an **Errors** button, open it and copy the message. |
 | iPhone: Reels appear when opening from the Home Screen | That icon is Instagram's own web app. Delete it and add the launcher instead (see *Home Screen icon*). |
 | iPhone: the launcher icon shows "This icon opened as a web app" | Delete it and add it again with **Open as Web App** off (iOS 26+). |

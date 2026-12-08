@@ -15,7 +15,7 @@ Columns:
 
 Automated URL-rule tests: `npm test` (tests/redirect.test.js), 4/4 pass on 2026-12-08.
 
-Latest run: **2026-12-08, v0.6.0 (look-and-feel audit, status-bar guard, rows 36–44)**: iPhone 14 emulation (English), slow in-app navigation (owner request after a logout); screenshots `v06-*` (chat and inbox shots blurred). Before: **v0.5.0 (Home Screen launcher + URL fix, rows 28–35)**: iPhone 14 emulation (English; light and dark for the launcher) and desktop; screenshots `v05-*`, `launcher-*`. Previous: **v0.4.0 (app polish, rows 21–27)**, iPhone emulation = Playwright "iPhone 14"
+Latest run: **2026-12-08, v0.6.1 (rollback of the v0.6.0 script, row 45)**. Before: **2026-12-08, v0.6.0 (look-and-feel audit, status-bar guard, rows 36–44)**: iPhone 14 emulation (English), slow in-app navigation (owner request after a logout); screenshots `v06-*` (chat and inbox shots blurred). Before: **v0.5.0 (Home Screen launcher + URL fix, rows 28–35)**: iPhone 14 emulation (English; light and dark for the launcher) and desktop; screenshots `v05-*`, `launcher-*`. Previous: **v0.4.0 (app polish, rows 21–27)**, iPhone emulation = Playwright "iPhone 14"
 (390×664), light and dark, English and Italian; before/after screenshots in `.research/screenshots/`
 (`polish-before-*`, `polish-after-*`, not committed). Rows 1–20: v0.3.0 (Phase 3 on the PC). Read-only: nothing was liked, commented,
 posted or sent. One Story was viewed per layout (no reply); the DM inbox list was loaded, no
@@ -67,6 +67,7 @@ thread was opened.
 | 42 | Launcher `?to=` | inbox → Messages, activity → Activity, anything else → feed | n/a | — | ✅ | — | Local copy, iPhone emulation: `hasOwnProperty`, `../../evil`, `INBOX` → feed |
 | 43 | Notification settings read | Options listed, nothing changed | n/a | — | ✅ | — | Email: Reminders, Product, News, Shops, Cart, Feedback, Support. Push (web): Your content, Interactions, Updates, Orders, Also from Meta |
 | 44 | Desktop with v0.6.0 | Unchanged | ✅ | — | n/a | n/a | No polish/guard attributes, theme-color tags untouched, Reels nav and For you tabs hidden, 0 errors |
+| 45 | v0.6.1 rollback (owner: Reels back on the iPhone with v0.6.0) | Same as v0.5.0 | — | — | ✅ | — | v0.6.0 itself showed no error in emulation: run like Userscripts (Chromium content world, document start, logged in): Reels tab hidden, 4 icons; WebKit (Safari engine) iPhone emulation: script runs, no errors. Cause not reproduced off the phone; v0.6.1 = v0.5.0 script code (build differs only in `@version`), same results in both. Old harmless error: the CSS injector throws once in the page being replaced during the `/` → Following redirect |
 
 ## Known false positives / missed Reels / issues
 - 2026-12-08: Instagram logged the research browser out once after a few quick page loads (Explore → profile). Since then: in-app taps, 10–30 s pauses, stop if it happens again.

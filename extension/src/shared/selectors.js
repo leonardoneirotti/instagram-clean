@@ -86,16 +86,6 @@
     themeColorMeta: 'meta[name="theme-color"]',
     // The bottom tab bar = the position:fixed bar holding this link.
     tabBarLink: 'a[href="/explore/"]',
-    // Status-bar guard (owner request 2026-12-08: nothing cut off with Hide Toolbar / Single Tab).
-    // Safari tabs report env(safe-area-inset-top) = 0 in portrait, and then nothing happens. If a
-    // mode ever reports a top inset, the bars Instagram pins at y=0 (height up to topBarMaxHeight)
-    // move below the status bar. Measured with a simulated 47 px inset: Stories already handle it;
-    // the full-screen Messages screens (inbox, chat) don't, so their container is padded too.
-    topBarMaxHeight: 130,
-    insetFullscreenPath: /^\/direct\//,
-    // The Stories viewer handles the inset itself (measured): the guard stays off there, or it
-    // would push the reply bar off the screen.
-    insetSkipPath: /^\/stories\//,
   };
 
   // URL rules, checked in order. `to` gets the RegExp match and returns the new path.

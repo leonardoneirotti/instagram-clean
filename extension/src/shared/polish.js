@@ -7,9 +7,6 @@
   const ATTR = "data-igclean-polish";
   const APPBAR = "data-igclean-appbar";
   const TABBAR = "data-igclean-tabbar";
-  const TOPINSET = "data-igclean-topinset";
-  const TOPBAR = "data-igclean-topbar";
-  const FULLSCREEN = "data-igclean-fullscreen";
 
   function polishEnabled() {
     const P = ns.POLISH;
@@ -67,47 +64,9 @@
       document.head.appendChild(m);
       return syncThemeColor();
     }
-    // Same colour for the status-bar backdrop of the status-bar guard (app-polish.css).
-    document.documentElement.style.setProperty("--igclean-statusbar", bg);
     for (const m of metas) {
       if (m.hasAttribute("media")) m.removeAttribute("media");
       if (m.content !== bg) m.content = bg;
-    }
-  }
-
-  // Status-bar guard: reads the real top inset. At 0 (the normal Safari case) it does nothing.
-  let probe = null;
-  let lastScan = 0;
-  function topInset() {
-    if (!document.body) return 0;
-    if (!probe) {
-      probe = document.createElement("div");
-      probe.setAttribute("aria-hidden", "true");
-      probe.style.cssText =
-        "position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top)";
-    }
-    if (!probe.isConnected) document.body.appendChild(probe);
-    return parseFloat(getComputedStyle(probe).paddingTop) || 0;
-  }
-
-  function guardStatusBar() {
-    const html = document.documentElement;
-    if (ns.POLISH.insetSkipPath.test(location.pathname) || !topInset()) {
-      html.removeAttribute(TOPINSET);
-      return;
-    }
-    const P = ns.POLISH;
-    html.setAttribute(TOPINSET, P.insetFullscreenPath.test(location.pathname) ? "fullscreen" : "");
-    const now = Date.now();
-    if (now - lastScan < 500) return; // DOM changes come in bursts: scan at most twice a second
-    lastScan = now;
-    for (const e of document.body.querySelectorAll("*")) {
-      const pos = getComputedStyle(e).position;
-      if (pos !== "fixed" && pos !== "sticky") continue;
-      const b = e.getBoundingClientRect();
-      if (Math.round(b.top) !== 0 || b.height === 0 || b.width < innerWidth - 2) continue;
-      if (b.height <= P.topBarMaxHeight) e.setAttribute(TOPBAR, "");
-      else if (b.height >= innerHeight - 2) e.setAttribute(FULLSCREEN, "");
     }
   }
 
@@ -117,7 +76,6 @@
     if (!html) return { appBars: 0 };
     if (!polishEnabled()) {
       html.removeAttribute(ATTR);
-      html.removeAttribute(TOPINSET);
       return { appBars: 0 };
     }
     if (!html.hasAttribute(ATTR)) html.setAttribute(ATTR, "");
@@ -125,7 +83,6 @@
     const appBars = markAppBars();
     markTabBar();
     syncThemeColor();
-    guardStatusBar();
     return { appBars };
   }
 
@@ -134,9 +91,6 @@
   function startPolishEarly() {
     if (!polishEnabled() || !document.documentElement) return;
     document.documentElement.setAttribute(ATTR, "");
-    // iOS Safari applies :active (the pressed look in app-polish.css) only when the page
-    // listens for touches. Passive and empty: it never blocks scrolling.
-    document.addEventListener("touchstart", () => {}, { passive: true });
     const obs = new MutationObserver(() => removeSmartBanner(document));
     obs.observe(document.documentElement, { childList: true, subtree: true });
     removeSmartBanner(document);

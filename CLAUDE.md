@@ -8,7 +8,7 @@ Work through the phases **sequentially**. Do not start a later phase while criti
 requirements of the current one are still unvalidated.
 
 ## Current status
-- Phase: **7 — Maintenance (v0.6.0: look-and-feel + status-bar guard)**. Phases 0–6 complete. Real iPhone: 5-point check ✅ (iOS 18.7.8),
+- Phase: **7 — Maintenance (v0.6.1: v0.6.0 script rolled back to v0.5.0 code; owner saw Reels back on v0.6.0)**. Phases 0–6 complete. Real iPhone: 5-point check ✅ (iOS 18.7.8),
   update v0.3.0 → v0.3.1 arrived ✅. Owner saw Reels in Instagram's own Home Screen icon (web app) → launcher (v0.5.0):
   launcher on the real iPhone ✅ (Safari, Following, no Reels).
 - Update this section at the end of every session.
@@ -99,6 +99,12 @@ requirements of the current one are still unvalidated.
   text-size-adjust, status-bar guard (POLISH.topBarMaxHeight / insetFullscreenPath / insetSkipPath).
 - Launcher `go/?to=inbox|activity`. Notifications research: FEASIBILITY §4c, README "iPhone: notifications".
 - Chat: owner allowed ONE chat read-only; screenshots blurred (inject a style before shooting).
+
+### Session 7 (2026-12-08) — rollback, v0.6.1
+- Test harness like Userscripts: CDP `Page.enable` + `Page.addScriptToEvaluateOnNewDocument` with `worldName`
+  (content world); WebKit via `npx playwright install webkit` (logged out). v0.6.0 showed no error; rolled back anyway.
+- Userscripts app shows only a setup screen; scripts are in Safari AA → Userscripts and Files → On My iPhone → Userscripts.
+- Owner is evaluating a native WKWebView app (AltStore, no Mac): research only, build nothing until the owner says go.
 
 ### Next (Phase 7 — maintenance)
 0. Owner: v0.6.0 arrived; Single Tab and Hide Toolbar look right; whether launcher taps open new tabs; any banner text; optional notification automation result.
