@@ -8,8 +8,9 @@ Work through the phases **sequentially**. Do not start a later phase while criti
 requirements of the current one are still unvalidated.
 
 ## Current status
-- Phase: **5 — iPhone, check passed (v0.3.1)**. Phases 3–4 done; the owner's real-iPhone
-  5-point check passed on v0.3.0 (iOS 18.7.8). Open: update delivery to the phone, Home Screen icon.
+- Phase: **6 — GitHub documentation, done (v0.3.1)**. Phases 0–6 complete; next is Phase 7
+  (maintenance: fix selectors when Instagram changes). Real iPhone: 5-point check ✅ (iOS 18.7.8),
+  update v0.3.0 → v0.3.1 arrived ✅; Home Screen icon not used by the owner.
 - Update this section at the end of every session.
 
 ### Done (session 1, 2026-12-07)
@@ -64,11 +65,13 @@ requirements of the current one are still unvalidated.
 - iPhone (owner): installed from the raw link (needs Userscripts on **All Websites**), 5-point
   check all ✅ on v0.3.0. v0.3.1: `DEBUG = false` (no console logs), first update to test delivery.
 
-### Next
-1. Owner confirms v0.3.1 reached the phone via the Userscripts update check (FEASIBILITY §5).
-2. Owner tries Instagram from a Safari Home Screen icon (does the script still run?).
-3. Phase 6: README known limitations + troubleshooting. Not tested yet: Favorites feed, Edge,
-   likes/comments (read-only rule).
+- Phase 6: README rewritten for the owner: what it hides/keeps, Windows install (ZIP or git),
+  desktop + iPhone update steps, known limitations, troubleshooting, release steps.
+
+### Next (Phase 7 — maintenance)
+1. When the owner reports a broken surface: reproduce with the research browser, fix
+   `selectors.js` + CSS twin, bump the version, rebuild, update TEST_LOG, push.
+2. Not tested yet: Favorites feed, Edge, likes/comments (read-only rule).
 
 ## Environment
 - Owner works on **Windows** with Claude Code. Main phone: **iPhone**.

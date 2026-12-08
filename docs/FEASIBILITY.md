@@ -136,10 +136,10 @@ no profile Reels tab, Explore photos only), nothing odd. Rows not covered by the
 | Script runs in iframes too (`loaded` logged 3× per page) | fixed in v0.2.0 with `@noframes` (✅ emulation) |
 | Userscripts app installed and enabled in Safari | ✅ owner 2026-12-08, iOS 18.7.8 |
 | Install from the raw GitHub link (`.user.js`) via the Userscripts popup | ✅ owner 2026-12-08: the install prompt appears only with the Userscripts permission on **All Websites** (instagram.com only: no prompt on raw.githubusercontent.com) |
-| Updates via `@updateURL` → `dist/instagram-clean.meta.js` | **to verify** with the v0.3.1 release (Userscripts docs: periodic check, shown in the popup; the docs warn the update process is incomplete, their issue #248) |
+| Updates via `@updateURL` → `dist/instagram-clean.meta.js` | ✅ owner 2026-12-08: v0.3.0 → v0.3.1 arrived (app shows 0.3.1) (Userscripts docs: periodic check, shown in the popup; the docs warn the update process is incomplete, their issue #248) |
 | Script listed and enabled for instagram.com in Safari | ✅ owner 2026-12-08 (5-point check passed) |
 | Runs at document-start (Reels tab hidden with no flash) | **to verify** |
-| Still runs when Instagram is opened from a Home Screen icon | **to verify** (risk: Home Screen web apps may not run Safari extensions) |
+| Still runs when Instagram is opened from a Home Screen icon | not tested: the owner doesn't use one (risk: Home Screen web apps may not run Safari extensions; noted in README limitations) |
 
 ## 6. Daily-use check
 - Is Safari (or a Home Screen shortcut) good enough to replace the official app? **to verify**
