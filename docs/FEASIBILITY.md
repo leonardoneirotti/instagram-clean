@@ -113,12 +113,14 @@ Conclusions:
 - The only console error seen ("Permissions policy violation: unload…") comes from Instagram.
 
 ## 4. instagram.com in iPhone Safari
-Desktop emulation (2026-12-07) shows the mobile web layout. Real iPhone behaviour is **to verify**.
+Desktop emulation (2026-12-07) shows the mobile web layout. Real iPhone (owner, 2026-12-08, iOS 18.7.8,
+v0.3.0): 5-point check all ✅ (Following feed, 4-icon bottom bar, friend's reel plays, `/reels/` → home,
+no profile Reels tab, Explore photos only), nothing odd. Rows not covered by the check stay **to verify**.
 | Feature | Works on mobile web? | Notes |
 |---|---|---|
-| Log in | **to verify** | |
-| Home feed (photos, carousels) | **to verify** | Emulation: works, "For you ⌄" menu at top |
-| Ordinary video posts play | **to verify** | |
+| Log in | ✅ owner 2026-12-08 | |
+| Home feed (photos, carousels) | ✅ owner 2026-12-08 (Following feed) | For you removed in v0.3.0 |
+| Ordinary video posts play | ✅ owner 2026-12-08 (a friend's reel) | |
 | Stories: view | **to verify** | Emulation: Stories row present |
 | Stories: post | **to verify** | Emulation: "Your story +" present |
 | Direct Messages: read/send | **to verify** | Emulation: Messages tab in bottom bar |
@@ -132,10 +134,10 @@ Desktop emulation (2026-12-07) shows the mobile web layout. Real iPhone behaviou
 |---|---|
 | Userscript works in iPhone emulation (desktop Chromium) | ✅ 2026-12-07: bottom-bar Reels hidden, `/reels/` → `/`, profile Reels tab hidden, followed `/xxx/reel/<id>/` opens normally |
 | Script runs in iframes too (`loaded` logged 3× per page) | fixed in v0.2.0 with `@noframes` (✅ emulation) |
-| Userscripts app installed and enabled in Safari | **to verify** |
+| Userscripts app installed and enabled in Safari | ✅ owner 2026-12-08, iOS 18.7.8 |
 | Install from the raw GitHub link (`.user.js`) via the Userscripts popup | ✅ owner 2026-12-08: the install prompt appears only with the Userscripts permission on **All Websites** (instagram.com only: no prompt on raw.githubusercontent.com) |
-| Updates via `@updateURL` → `dist/instagram-clean.meta.js` | **to verify** (Userscripts docs: periodic check, shown in the popup; the docs warn the update process is incomplete, their issue #248) |
-| Script listed and enabled for instagram.com in Safari | **to verify** |
+| Updates via `@updateURL` → `dist/instagram-clean.meta.js` | **to verify** with the v0.3.1 release (Userscripts docs: periodic check, shown in the popup; the docs warn the update process is incomplete, their issue #248) |
+| Script listed and enabled for instagram.com in Safari | ✅ owner 2026-12-08 (5-point check passed) |
 | Runs at document-start (Reels tab hidden with no flash) | **to verify** |
 | Still runs when Instagram is opened from a Home Screen icon | **to verify** (risk: Home Screen web apps may not run Safari extensions) |
 

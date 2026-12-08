@@ -6,7 +6,7 @@
   const IG = window.IGClean;
   if (!IG) return;
 
-  const DEBUG = true; // set to false once Phase 3 is done
+  const DEBUG = false; // true: log redirects and hidden posts to the console (testing only)
   const log = (...a) => DEBUG && console.log("[Instagram Clean]", ...a);
 
   // 1) Full page load: redirect before Instagram even starts.

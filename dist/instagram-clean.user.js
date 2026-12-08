@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Instagram Clean
 // @namespace    https://github.com/leonardoneirotti/instagram-clean
-// @version      0.3.0
+// @version      0.3.1
 // @description  Use Instagram Web without Reels. No data collection.
 // @homepageURL  https://github.com/leonardoneirotti/instagram-clean
 // @updateURL    https://raw.githubusercontent.com/leonardoneirotti/instagram-clean/main/dist/instagram-clean.meta.js
@@ -262,7 +262,7 @@
   const IG = window.IGClean;
   if (!IG) return;
 
-  const DEBUG = true; // set to false once Phase 3 is done
+  const DEBUG = false; // true: log redirects and hidden posts to the console (testing only)
   const log = (...a) => DEBUG && console.log("[Instagram Clean]", ...a);
 
   // 1) Full page load: redirect before Instagram even starts.

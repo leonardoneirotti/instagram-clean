@@ -8,7 +8,8 @@ Columns:
 - **iPhone emul.**: `dist/instagram-clean.user.js` injected at document start (honouring
   `@noframes`) in Playwright "iPhone 15 Pro" emulation (iOS Safari user agent).
   This is not a real iPhone.
-- **iPhone Safari**: real iPhone with the Userscripts app (owner).
+- **iPhone Safari**: real iPhone with the Userscripts app (owner). 2026-12-08, v0.3.0,
+  iOS 18.7.8: the owner's 5-point check, all ✅, nothing odd. Rows not in the check stay —.
 - Both automated columns were run with the Instagram UI in **English and Italian**. Italian came
   from the browser language (`--locale=it-IT`); the account's language setting was not changed.
 
@@ -20,16 +21,16 @@ thread was opened.
 
 | # | Surface | Expected | Chrome | Edge | iPhone emul. | iPhone Safari | Notes |
 |---|---|---|---|---|---|---|---|
-| 1 | Home feed | Opens the Following feed; photos/carousels visible, no suggested reels | ✅ | — | ✅ | — | `/` → `/?variant=following` before Instagram loads (en + it) |
+| 1 | Home feed | Opens the Following feed; photos/carousels visible, no suggested reels | ✅ | — | ✅ | ✅ | `/` → `/?variant=following` before Instagram loads (en + it) iPhone: Check 1. |
 | 2 | "For you" feed removed | `/?variant=home` → Following; no way to switch to For you | ✅ | — | ✅ | — | Desktop: For you/Following tab bar hidden; a Home click from Explore lands on Following, tab bar still hidden. Mobile: header shows "Following" without the back arrow; tapping the title stays on Following with no reload (en + it) |
-| 3 | Video from a followed account | Opens and plays | ✅ | — | ✅ | — | Desktop: click on the feed video → `/p/<id>/` in-app, video advancing 1 s → 7 s over 8 s (en); playing (it). Mobile: plays inline; its link opens `/xxx/reel/<id>/`, playing (en + it) |
-| 4 | Reels tab in nav | Hidden, no gap | ✅ | — | ✅ | — | Mobile bottom bar: 4 icons evenly spaced (en + it) |
+| 3 | Video from a followed account | Opens and plays | ✅ | — | ✅ | ✅ | Desktop: click on the feed video → `/p/<id>/` in-app, video advancing 1 s → 7 s over 8 s (en); playing (it). Mobile: plays inline; its link opens `/xxx/reel/<id>/`, playing (en + it) iPhone: Check 3. |
+| 4 | Reels tab in nav | Hidden, no gap | ✅ | — | ✅ | ✅ | Mobile bottom bar: 4 icons evenly spaced (en + it) iPhone: Check 2: 4 icons. |
 | 5 | Suggested reels in feed | Hidden | ✅ | — | ✅ | — | Only matters if a suggestion ever appears in Following (none seen). Italian, shared filter run on the For you feed: 2 suggested reels (header button "Segui", no icon) both hidden. English: v0.2.0 results |
-| 6 | Direct link to `/reels/` | Redirected to home | ✅ | — | ✅ | — | Lands on `/?variant=following` (mobile: Italian run) |
+| 6 | Direct link to `/reels/` | Redirected to home | ✅ | — | ✅ | ✅ | Lands on `/?variant=following` (mobile: Italian run) iPhone: Check 4. |
 | 7 | Stories | Work normally | ✅ | — | ✅ | — | Desktop: first Story in the tray (12 items) opened, picture shown, Escape → back to Following. Mobile: video Story playing. Only the nav Reels slot hidden. No reply sent |
 | 8 | Direct Messages | Inbox list works | ✅ | — | ✅ | — | Inbox list: 21 rows (desktop), 27 (mobile), nothing hidden in it. Threads not opened |
-| 9 | Profiles (own + others) | Work, Reels tab hidden | ✅ | — | ✅ | — | `@instagram`: Reels tab hidden (en + it); other tabs and video tiles stay |
-| 10 | Search / Explore | Work, Reels suppressed, no gaps | ✅ | — | ✅ | — | Remaining photos re-flow into 3 columns, no empty cells. Desktop: 13/20 tiles visible, 0 reels; after 8 scrolls 92 loaded, 52 visible, 0 reels. Mobile: 26/44 visible, 3 columns, 0 reels (en + it) |
+| 9 | Profiles (own + others) | Work, Reels tab hidden | ✅ | — | ✅ | ✅ | `@instagram`: Reels tab hidden (en + it); other tabs and video tiles stay iPhone: Check 5. |
+| 10 | Search / Explore | Work, Reels suppressed, no gaps | ✅ | — | ✅ | ✅ | Remaining photos re-flow into 3 columns, no empty cells. Desktop: 13/20 tiles visible, 0 reels; after 8 scrolls 92 loaded, 52 visible, 0 reels. Mobile: 26/44 visible, 3 columns, 0 reels (en + it) iPhone: Check 5 (photos only). |
 | 11 | Likes & comments | Work normally | — | — | — | — | Not tested (read-only) |
 | 12 | Navigation without reload | Filters still applied | ✅ | — | ✅ | — | Explore → Home link: Following feed, nav Reels and For you tab still hidden |
 | 13 | Single reel link `/reel/<id>/` | Opens the same post at `/p/<id>/` | ✅ | — | ✅ | — | v0.2.0. `/xxx/reel/<id>/` (profile/feed permalinks) untouched |

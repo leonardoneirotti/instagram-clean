@@ -8,8 +8,8 @@ Work through the phases **sequentially**. Do not start a later phase while criti
 requirements of the current one are still unvalidated.
 
 ## Current status
-- Phase: **3 — Testing & reliability, PC part done (v0.3.0)**. Waiting for the owner's
-  real-iPhone check (FEASIBILITY §4–6, TEST_LOG "iPhone Safari" column).
+- Phase: **5 — iPhone, check passed (v0.3.1)**. Phases 3–4 done; the owner's real-iPhone
+  5-point check passed on v0.3.0 (iOS 18.7.8). Open: update delivery to the phone, Home Screen icon.
 - Update this section at the end of every session.
 
 ### Done (session 1, 2026-12-07)
@@ -61,11 +61,14 @@ requirements of the current one are still unvalidated.
 - Phase 3 on the PC (v0.3.0): Stories (one viewed, no reply), DM inbox list (no thread opened),
   Italian UI via `--locale=it-IT` (account settings untouched) — all ✅, see `tests/TEST_LOG.md`.
 
+- iPhone (owner): installed from the raw link (needs Userscripts on **All Websites**), 5-point
+  check all ✅ on v0.3.0. v0.3.1: `DEBUG = false` (no console logs), first update to test delivery.
+
 ### Next
-1. Owner installs Userscripts + the script from the raw GitHub link and runs the short check;
-   Claude records the replies in FEASIBILITY §4–6 and the TEST_LOG "iPhone Safari" column.
-2. After the iPhone results: set `DEBUG = false` in content.js, release, then Phase 4.
-3. Not tested yet: Favorites feed, Edge, likes/comments (read-only rule).
+1. Owner confirms v0.3.1 reached the phone via the Userscripts update check (FEASIBILITY §5).
+2. Owner tries Instagram from a Safari Home Screen icon (does the script still run?).
+3. Phase 6: README known limitations + troubleshooting. Not tested yet: Favorites feed, Edge,
+   likes/comments (read-only rule).
 
 ## Environment
 - Owner works on **Windows** with Claude Code. Main phone: **iPhone**.
